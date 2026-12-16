@@ -1039,13 +1039,13 @@
       var SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRvbHJzdXRrdGFtdHFveXFreXVoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczOTEwMDEsImV4cCI6MjExMjk2NzAwMX0.9JIoM_0GtM_iFHzqzBJHVtd9vFagD_IoXvQLiSQ-O_A';
 
       var supabaseClient = null;
-      if (
-        window.supabase &&
-        SUPABASE_URL.indexOf('https://tolrsutktamtqoyqkyuh.supabase.co') === -1 &&
-        SUPABASE_ANON_KEY.indexOf('eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRvbHJzdXRrdGFtdHFveXFreXVoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczOTEwMDEsImV4cCI6MjExMjk2NzAwMX0.9JIoM_0GtM_iFHzqzBJHVtd9vFagD_IoXvQLiSQ-O_A') === -1
-      ) {
-        supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-      }
+        if (
+          window.supabase &&
+          SUPABASE_URL.indexOf('YOUR_PROJECT_ID') === -1 &&
+          SUPABASE_ANON_KEY.indexOf('YOUR_SUPABASE_ANON_KEY') === -1
+        ) {
+          supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        }
 
       var SAMPLE_BOOKS = [
         '이방인', '데미안', '1984', '동물농장', '어린 왕자',
