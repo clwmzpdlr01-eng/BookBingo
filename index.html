@@ -631,21 +631,30 @@
   <div id="image-modal" class="hidden fixed inset-0 z-50 bg-ink-900/50 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-md rounded-3xl border border-cream-300 p-5 sm:p-6 shadow-xl space-y-4 max-h-[90vh] flex flex-col">
       <div class="flex items-center justify-between">
-        <h3 class="text-base sm:text-lg font-bold text-ink-900">빙고판 이미지 저장</h3>
+        <div>
+          <h3 class="text-base sm:text-lg font-bold text-ink-900">완성된 빙고판 이미지</h3>
+          <p id="image-modal-subtitle" class="text-[11px] text-ink-500 mt-0.5">책빙고.png</p>
+        </div>
         <button id="close-image-modal-btn" type="button" class="p-1.5 rounded-xl text-ink-500 hover:bg-cream-100 hover:text-ink-900">
           ✕
         </button>
       </div>
-      <p class="text-xs text-ink-600">
-        자동 다운로드가 시작되지 않은 경우 아래 이미지를 길게 눌러 <strong>사진첩에 저장</strong>하거나 다운로드 버튼을 눌러주세요.
+      <p class="text-xs text-ink-600 bg-cream-100 px-3.5 py-2.5 rounded-xl border border-cream-300 leading-relaxed">
+        자동 다운로드가 차단되는 환경(미리보기 창, iOS, 카카오톡/인스타 브라우저)에서는 아래 이미지를 <strong>길게 눌러 사진첩에 저장</strong>하거나 우클릭하여 저장할 수 있습니다.
       </p>
       <div class="overflow-auto rounded-xl border border-cream-300 bg-cream-50 p-2 flex justify-center">
-        <img id="generated-preview-img" alt="완성된 책 빙고 이미지" class="max-w-full h-auto rounded-lg shadow-2xs" />
+        <img id="generated-preview-img" alt="완성된 책 빙고 이미지" class="max-w-full h-auto rounded-lg shadow-2xs select-all" />
       </div>
-      <a id="manual-download-link" href="#" download="책빙고.png"
-        class="block w-full text-center py-3 rounded-xl bg-ink-900 text-white text-sm font-bold hover:bg-ink-800 transition">
-        PNG 파일 다시 다운로드
-      </a>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <a id="manual-download-link" href="#" download="책빙고.png"
+          class="flex items-center justify-center py-3 px-4 rounded-xl bg-ink-900 text-white text-xs sm:text-sm font-bold hover:bg-ink-800 transition">
+          파일로 다운로드
+        </a>
+        <button id="share-image-file-btn" type="button"
+          class="hidden items-center justify-center py-3 px-4 rounded-xl bg-cream-200 text-ink-900 text-xs sm:text-sm font-bold hover:bg-cream-300 transition">
+          이미지 바로 공유
+        </button>
+      </div>
     </div>
   </div>
 
@@ -1678,62 +1687,73 @@
       return lines;
     }
 
-    function generateHighResBingoDataURL() {
+    // Wait safely for web fonts with an 800ms timeout so canvas never hangs
+    function waitForFontsSafe(timeoutMs = 800) {
+      if (!document.fonts || !document.fonts.ready) {
+        return Promise.resolve();
+      }
+      return Promise.race([
+        document.fonts.ready.catch(() => {}),
+        new Promise((resolve) => setTimeout(resolve, timeoutMs))
+      ]);
+    }
+
+    // Build ultra-high-resolution Canvas (1600x1920 for 25-bingo, 2400x2760 for 100-bingo)
+    function renderHighResBingoCanvas() {
       const size = state.size;
       const total = size * size;
-      const boardPx = 1800; // High-resolution square grid area
-      const sideMargin = 130;
-      const topHeaderHeight = 250;
-      const bottomFooterHeight = 120;
 
-      const canvasWidth = boardPx + sideMargin * 2;
-      const canvasHeight = topHeaderHeight + boardPx + bottomFooterHeight;
+      // Exact requested dimensions: 25-bingo -> 1600x1920, 100-bingo -> 2400x2760
+      const canvasWidth = size === 5 ? 1600 : 2400;
+      const canvasHeight = size === 5 ? 1920 : 2760;
+      const sideMargin = size === 5 ? 110 : 140;
+      const topHeaderHeight = size === 5 ? 210 : 240;
+      const boardPx = canvasWidth - sideMargin * 2; // 1380px (5x5) or 2120px (10x10)
+      const bottomFooterHeight = canvasHeight - topHeaderHeight - boardPx;
 
       const canvas = document.createElement('canvas');
       canvas.width = canvasWidth;
       canvas.height = canvasHeight;
       const ctx = canvas.getContext('2d');
 
-      // 1. Warm Cream Paper Background
+      if (!ctx) {
+        throw new Error('Canvas 2D 컨텍스트를 생성할 수 없습니다.');
+      }
+
+      // 1. Warm Cream Paper Background (#FAF7F2)
       ctx.fillStyle = '#FAF7F2';
       ctx.fillRect(0, 0, canvasWidth, canvasHeight);
 
-      // Subtle outer framing border on poster
+      // Subtle editorial outer frame using standard strokeRect (compatible with all browsers)
+      const frameInset = size === 5 ? 32 : 44;
       ctx.strokeStyle = '#E7E2D8';
-      ctx.lineWidth = 4;
-      ctx.strokeRect(36, 36, canvasWidth - 72, canvasHeight - 72);
+      ctx.lineWidth = size === 5 ? 3 : 4;
+      ctx.strokeRect(frameInset, frameInset, canvasWidth - frameInset * 2, canvasHeight - frameInset * 2);
 
       // 2. Board Title Header
       ctx.fillStyle = '#18181B';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
 
-      let titleFontSize = 68;
-      ctx.font = `700 ${titleFontSize}px Pretendard, "Noto Sans KR", sans-serif`;
-      while (ctx.measureText(state.title).width > boardPx && titleFontSize > 38) {
+      let titleFontSize = size === 5 ? 58 : 74;
+      ctx.font = `700 ${titleFontSize}px Pretendard, "Noto Sans KR", -apple-system, BlinkMacSystemFont, sans-serif`;
+      while (ctx.measureText(state.title).width > boardPx && titleFontSize > 32) {
         titleFontSize -= 2;
-        ctx.font = `700 ${titleFontSize}px Pretendard, "Noto Sans KR", sans-serif`;
+        ctx.font = `700 ${titleFontSize}px Pretendard, "Noto Sans KR", -apple-system, BlinkMacSystemFont, sans-serif`;
       }
-      ctx.fillText(state.title, canvasWidth / 2, 130);
+      ctx.fillText(state.title, canvasWidth / 2, topHeaderHeight * 0.56);
 
-      // Subtitle stats (checked count & bingo lines)
-      const checkedCount = state.checked.filter(Boolean).length;
-      const completedLines = detectCompletedLines(size, state.checked);
-      ctx.fillStyle = '#52525B';
-      ctx.font = '500 32px Pretendard, "Noto Sans KR", sans-serif';
-      ctx.fillText(`${checkedCount} / ${total}권 읽음  ·  ${completedLines.length} 빙고 완성`, canvasWidth / 2, 198);
-
-      // 3. Pure White Grid Background
+      // 3. Pure White Bingo Grid (#FFFFFF)
       const gridX = sideMargin;
       const gridY = topHeaderHeight;
       ctx.fillStyle = '#FFFFFF';
       ctx.fillRect(gridX, gridY, boardPx, boardPx);
 
       const cellSize = boardPx / size;
-      const cellPad = size === 5 ? 24 : 10;
+      const cellPad = size === 5 ? 20 : 12;
       const maxTextWidth = cellSize - cellPad * 2;
 
-      // 4. Draw Book Titles & Sky-Blue O Marks inside each cell
+      // 4. Draw Book Titles & Translucent Sky-Blue O Marks
       for (let i = 0; i < total; i++) {
         const r = Math.floor(i / size);
         const c = i % size;
@@ -1743,22 +1763,21 @@
         const bookTitle = (state.books[i] || '').trim();
         const len = bookTitle.length;
 
-        // Adaptive font size for canvas cell
         let fontSize;
         if (size === 5) {
-          if (len <= 6) fontSize = 36;
-          else if (len <= 12) fontSize = 31;
-          else if (len <= 20) fontSize = 26;
-          else fontSize = 22;
+          if (len <= 6) fontSize = 31;
+          else if (len <= 12) fontSize = 26;
+          else if (len <= 20) fontSize = 22;
+          else fontSize = 19;
         } else {
-          if (len <= 5) fontSize = 23;
-          else if (len <= 10) fontSize = 20;
-          else if (len <= 18) fontSize = 17;
+          if (len <= 5) fontSize = 26;
+          else if (len <= 10) fontSize = 22;
+          else if (len <= 18) fontSize = 18;
           else fontSize = 15;
         }
 
         const maxLines = size === 5 ? 4 : 3;
-        ctx.font = `500 ${fontSize}px Pretendard, "Noto Sans KR", sans-serif`;
+        ctx.font = `500 ${fontSize}px Pretendard, "Noto Sans KR", -apple-system, BlinkMacSystemFont, sans-serif`;
         const wrappedLines = wrapTextLines(ctx, bookTitle, maxTextWidth, maxLines);
         const lineHeight = fontSize * 1.28;
         const totalTextHeight = wrappedLines.length * lineHeight;
@@ -1772,31 +1791,29 @@
           ctx.fillText(lineStr, cx + cellSize / 2, startY + idx * lineHeight);
         });
 
-        // Sky-blue translucent O mark
+        // Translucent Sky-Blue O Mark: rgba(56, 189, 248, 0.42)
         if (state.checked[i]) {
           ctx.save();
           ctx.beginPath();
           ctx.arc(cx + cellSize / 2, cy + cellSize / 2, cellSize * 0.36, 0, Math.PI * 2);
-          ctx.strokeStyle = 'rgba(56, 189, 248, 0.52)';
-          ctx.lineWidth = size === 5 ? 24 : 13;
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.42)';
+          ctx.lineWidth = size === 5 ? 20 : 14;
           ctx.lineCap = 'round';
           ctx.stroke();
           ctx.restore();
         }
       }
 
-      // 5. Sharp Black Grid Lines
-      ctx.strokeStyle = '#18181B';
-      ctx.lineWidth = size === 5 ? 3.5 : 2.5;
+      // 5. Crisp Black Grid Lines (#1A1A1A)
+      ctx.strokeStyle = '#1A1A1A';
+      ctx.lineWidth = size === 5 ? 3 : 2.5;
       for (let i = 1; i < size; i++) {
-        // Vertical line
         const vx = gridX + i * cellSize;
         ctx.beginPath();
         ctx.moveTo(vx, gridY);
         ctx.lineTo(vx, gridY + boardPx);
         ctx.stroke();
 
-        // Horizontal line
         const hy = gridY + i * cellSize;
         ctx.beginPath();
         ctx.moveTo(gridX, hy);
@@ -1805,14 +1822,16 @@
       }
 
       // Outer thick black grid border
-      ctx.lineWidth = 5;
+      ctx.lineWidth = size === 5 ? 4.5 : 4;
       ctx.strokeRect(gridX, gridY, boardPx, boardPx);
 
-      // 6. Continuous Thin Red Pen Lines for Completed Bingos
+      // 6. Continuous Thin Red Pen Lines (#E11D48) for Completed Bingos
+      const completedLines = detectCompletedLines(size, state.checked);
       if (completedLines.length > 0) {
         ctx.save();
-        ctx.strokeStyle = 'rgba(225, 29, 72, 0.88)';
-        ctx.lineWidth = size === 5 ? 11 : 7.5;
+        ctx.strokeStyle = '#E11D48';
+        ctx.globalAlpha = 0.88;
+        ctx.lineWidth = size === 5 ? 9 : 7.5;
         ctx.lineCap = 'round';
 
         completedLines.forEach((line) => {
@@ -1830,14 +1849,20 @@
         ctx.restore();
       }
 
-      // 7. Minimal Subtle Footer Date Stamp
+      // 7. Subtle Bottom Right Summary & Date (No Website UI Buttons)
+      const checkedCount = state.checked.filter(Boolean).length;
       const dateStr = getFormattedKSTDate();
       ctx.fillStyle = '#71717A';
-      ctx.font = '400 26px Pretendard, "Noto Sans KR", sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(`책 빙고  ·  ${dateStr}`, canvasWidth / 2, gridY + boardPx + 62);
+      ctx.font = `500 ${size === 5 ? 24 : 30}px Pretendard, "Noto Sans KR", -apple-system, BlinkMacSystemFont, sans-serif`;
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(
+        `${checkedCount}/${total}권 · ${completedLines.length}빙고 · ${dateStr}`,
+        gridX + boardPx,
+        gridY + boardPx + bottomFooterHeight * 0.48
+      );
 
-      return canvas.toDataURL('image/png');
+      return canvas;
     }
 
     function getFormattedKSTDate() {
@@ -1851,35 +1876,121 @@
       return `${yyyy}-${mm}-${dd}`;
     }
 
-    function handleDownloadPNG() {
+    // Helper: Convert Canvas to Blob with safe DataURL fallback
+    function canvasToBlobSafe(canvas) {
+      return new Promise((resolve, reject) => {
+        try {
+          if (typeof canvas.toBlob === 'function') {
+            canvas.toBlob((blob) => {
+              if (blob) {
+                resolve(blob);
+              } else {
+                // Fallback if toBlob returns null
+                try {
+                  const dataUrl = canvas.toDataURL('image/png');
+                  resolve(dataURLToBlob(dataUrl));
+                } catch (e) {
+                  reject(e);
+                }
+              }
+            }, 'image/png');
+          } else {
+            const dataUrl = canvas.toDataURL('image/png');
+            resolve(dataURLToBlob(dataUrl));
+          }
+        } catch (err) {
+          reject(err);
+        }
+      });
+    }
+
+    function dataURLToBlob(dataUrl) {
+      const parts = dataUrl.split(',');
+      const mime = parts[0].match(/:(.*?);/)[1];
+      const bstr = atob(parts[1]);
+      let n = bstr.length;
+      const u8arr = new Uint8Array(n);
+      while (n--) {
+        u8arr[n] = bstr.charCodeAt(n);
+      }
+      return new Blob([u8arr], { type: mime });
+    }
+
+    let activeObjectUrl = null;
+    let activeImageFile = null;
+
+    async function handleDownloadPNG() {
+      const btn = document.getElementById('download-png-btn');
+      const originalHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<span>이미지 생성 중...</span>';
+
       try {
-        const dataUrl = generateHighResBingoDataURL();
+        // Step 0: Wait up to 800ms for fonts without blocking forever
+        await waitForFontsSafe(800);
+
+        const canvas = renderHighResBingoCanvas();
         const filename = `책빙고_${getFormattedKSTDate()}.png`;
 
-        // Trigger standard download
-        const link = document.createElement('a');
-        link.href = dataUrl;
-        link.download = filename;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
+        // Step 1: Generate Blob & DataURL for maximum compatibility
+        const blob = await canvasToBlobSafe(canvas);
+        const dataUrl = canvas.toDataURL('image/png');
 
-        // Also populate mobile fallback preview modal on touch/iOS devices if needed
+        if (activeObjectUrl) {
+          URL.revokeObjectURL(activeObjectUrl);
+        }
+        activeObjectUrl = URL.createObjectURL(blob);
+
+        // Prepare File object for Web Share API (Step 2)
+        try {
+          activeImageFile = new File([blob], filename, { type: 'image/png' });
+        } catch (e) {
+          activeImageFile = null;
+        }
+
+        // Trigger standard anchor download via ObjectURL
+        try {
+          const link = document.createElement('a');
+          link.href = activeObjectUrl;
+          link.download = filename;
+          link.rel = 'noopener';
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+        } catch (downloadErr) {
+          console.warn('Anchor click download blocked, falling back to modal:', downloadErr);
+        }
+
+        // Step 2 & 3: Always populate & show the Image Preview / Long-Press Save Modal
+        // so sandboxed iframes, iOS Safari, and in-app browsers (KakaoTalk/Instagram)
+        // have an immediate, guaranteed way to save or share the PNG image.
         const previewImg = document.getElementById('generated-preview-img');
         const manualLink = document.getElementById('manual-download-link');
-        previewImg.src = dataUrl;
-        manualLink.href = dataUrl;
-        manualLink.download = filename;
+        const modalSubtitle = document.getElementById('image-modal-subtitle');
+        const shareFileBtn = document.getElementById('share-image-file-btn');
 
-        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
-        if (isIOS) {
-          document.getElementById('image-modal').classList.remove('hidden');
+        previewImg.src = dataUrl;
+        manualLink.href = activeObjectUrl;
+        manualLink.download = filename;
+        modalSubtitle.textContent = `${filename} (${canvas.width}×${canvas.height}px)`;
+
+        // Enable Web Share API file sharing if supported on the device
+        if (activeImageFile && navigator.canShare && navigator.canShare({ files: [activeImageFile] })) {
+          shareFileBtn.classList.remove('hidden');
+          shareFileBtn.classList.add('flex');
         } else {
-          showToast(`'${filename}' 이미지가 저장되었습니다.`);
+          shareFileBtn.classList.add('hidden');
+          shareFileBtn.classList.remove('flex');
         }
+
+        document.getElementById('image-modal').classList.remove('hidden');
+        showToast(`'${filename}' 이미지가 준비되었습니다.`);
       } catch (err) {
         console.error('PNG generation failed:', err);
-        showToast('이미지 생성 중 오류가 발생했습니다.');
+        showToast('이미지 생성 중 오류가 발생했습니다. 브라우저를 새로고침 후 다시 시도해주세요.');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = originalHtml;
       }
     }
 
@@ -1887,178 +1998,29 @@
      * 9. Share Modal & Clipboard Fallback
      */
     function openShareModal() {
-      const shareUrl = buildShareableUrl();
-      // Keep browser URL synced with creator's latest board state without forcing shared lock
-      const urlInput = document.getElementById('share-url-input');
-      urlInput.value = shareUrl;
-
-      const nativeWrap = document.getElementById('native-share-wrap');
-      nativeWrap.classList.toggle('hidden', !navigator.share);
-
-      document.getElementById('share-modal').classList.remove('hidden');
-    }
-
-    function copyShareUrlToClipboard() {
-      const urlInput = document.getElementById('share-url-input');
-      urlInput.select();
-      urlInput.setSelectionRange(0, 99999);
-
-      try {
-        const successful = document.execCommand('copy');
-        if (successful) {
-          showToast('빙고판 공유 링크가 복사되었습니다.');
-        } else if (navigator.clipboard) {
-          navigator.clipboard.writeText(urlInput.value).then(() => {
-            showToast('빙고판 공유 링크가 복사되었습니다.');
-          });
-        }
-      } catch (err) {
-        showToast('링크를 길게 눌러 복사해주세요.');
-      }
-    }
-
-    /**
-     * 10. Event Listeners & Initialization
-     */
-    function initApp() {
-      // Size selection cards
-      document.querySelectorAll('[data-select-size]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const size = Number(btn.dataset.selectSize);
-          startNewBingo(size);
-        });
+// ... existing code ... -->
+      document.getElementById('download-png-btn').addEventListener('click', handleDownloadPNG);
+      document.getElementById('close-image-modal-btn').addEventListener('click', () => {
+        document.getElementById('image-modal').classList.add('hidden');
       });
-
-      // Top navigation buttons
-      document.getElementById('nav-home-btn').addEventListener('click', () => {
-        if (window.location.search) {
-          window.history.replaceState({}, '', window.location.pathname);
-        }
-        state.isShared = false;
-        switchView('select');
-      });
-
-      document.getElementById('nav-new-btn').addEventListener('click', async () => {
-        if (state.view === 'input') {
-          const ok = await showConfirm('새 빙고판 만들기', '현재 입력 중인 책 목록을 지우고 처음 화면으로 이동할까요?');
-          if (!ok) return;
-        }
-        if (window.location.search) {
-          window.history.replaceState({}, '', window.location.pathname);
-        }
-        state.isShared = false;
-        switchView('select');
-      });
-
-      document.getElementById('back-to-select-btn').addEventListener('click', () => {
-        switchView('select');
-      });
-
-      // Board title input on Input screen
-      document.getElementById('input-board-title').addEventListener('input', (e) => {
-        state.title = e.target.value;
-        if (!document.getElementById('panel-live-preview').classList.contains('hidden')) {
-          document.getElementById('preview-board-title').textContent = state.title.trim() || '나의 책 빙고';
+      document.getElementById('image-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'image-modal') {
+          document.getElementById('image-modal').classList.add('hidden');
         }
       });
 
-      // Bulk paste auto-fill on paste event
-      document.getElementById('bulk-paste-textarea').addEventListener('paste', () => {
-        setTimeout(() => {
-          applyBulkLines('empty');
-        }, 20);
-      });
-
-      document.getElementById('bulk-fill-empty-btn').addEventListener('click', () => applyBulkLines('empty'));
-      document.getElementById('bulk-replace-all-btn').addEventListener('click', () => applyBulkLines('replace'));
-
-      document.getElementById('clear-all-inputs-btn').addEventListener('click', async () => {
-        const ok = await showConfirm('전체 비우기', '입력한 모든 책 제목을 삭제할까요?');
-        if (!ok) return;
-        state.books = new Array(state.size * state.size).fill('');
-        document.getElementById('bulk-paste-textarea').value = '';
-        renderInputCells();
-        updateInputProgress();
-        showToast('모든 칸이 초기화되었습니다.');
-      });
-
-      // Tabs on Input screen
-      document.getElementById('tab-edit-list').addEventListener('click', () => setInputTab('edit'));
-      document.getElementById('tab-live-preview').addEventListener('click', () => setInputTab('preview'));
-
-      // Complete board button
-      document.getElementById('complete-board-btn').addEventListener('click', () => {
-        const total = state.size * state.size;
-        const filled = state.books.filter(b => b && b.trim().length > 0).length;
-        if (filled < total) {
-          showToast(`아직 ${total - filled}칸이 비어 있습니다.`);
-          return;
-        }
-        state.title = document.getElementById('input-board-title').value.trim() || '나의 책 빙고';
-        state.books = state.books.map(b => b.trim());
-        state.isShared = false;
-        loadPersonalChecks();
-        refreshActiveBoard();
-        switchView('board');
-        showToast('나만의 책 빙고판이 완성되었습니다!');
-      });
-
-      // Creator inline title edit on Board screen
-      document.getElementById('edit-title-btn').addEventListener('click', () => {
-        if (state.isShared) return;
-        document.getElementById('board-title-display-wrap').classList.add('hidden');
-        document.getElementById('board-title-edit-wrap').classList.remove('hidden');
-        const editInput = document.getElementById('board-title-edit-input');
-        editInput.value = state.title;
-        editInput.focus();
-        editInput.select();
-      });
-
-      const commitBoardTitleEdit = () => {
-        const editInput = document.getElementById('board-title-edit-input');
-        state.title = editInput.value.trim() || '나의 책 빙고';
-        document.getElementById('board-title-edit-wrap').classList.add('hidden');
-        document.getElementById('board-title-display-wrap').classList.remove('hidden');
-        loadPersonalChecks();
-        refreshActiveBoard();
-      };
-
-      document.getElementById('save-title-btn').addEventListener('click', commitBoardTitleEdit);
-      document.getElementById('board-title-edit-input').addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') commitBoardTitleEdit();
-      });
-
-      // Share & Download buttons
-      document.getElementById('share-board-btn').addEventListener('click', openShareModal);
-      document.getElementById('close-share-modal-btn').addEventListener('click', () => {
-        document.getElementById('share-modal').classList.add('hidden');
-      });
-      document.getElementById('share-modal').addEventListener('click', (e) => {
-        if (e.target.id === 'share-modal') {
-          document.getElementById('share-modal').classList.add('hidden');
-        }
-      });
-
-      document.getElementById('copy-link-btn').addEventListener('click', copyShareUrlToClipboard);
-
-      document.getElementById('native-share-btn').addEventListener('click', async () => {
-        const shareUrl = document.getElementById('share-url-input').value;
-        if (navigator.share) {
+      // Web Share API direct image file sharing button inside Image Modal
+      document.getElementById('share-image-file-btn').addEventListener('click', async () => {
+        if (activeImageFile && navigator.share) {
           try {
             await navigator.share({
-              title: `${state.title} — 책 빙고`,
-              text: `'${state.title}' 책 빙고판에 참여해 읽은 책을 체크해보세요!`,
-              url: shareUrl
+              files: [activeImageFile],
+              title: `${state.title} — 책 빙고`
             });
           } catch (err) {
             // User cancelled share sheet
           }
         }
-      });
-
-      document.getElementById('download-png-btn').addEventListener('click', handleDownloadPNG);
-      document.getElementById('close-image-modal-btn').addEventListener('click', () => {
-        document.getElementById('image-modal').classList.add('hidden');
       });
 
       // Banner create own button
@@ -2067,37 +2029,4 @@
         state.isShared = false;
         switchView('select');
       });
-
-      // Creator secondary actions
-      document.getElementById('edit-books-btn').addEventListener('click', () => {
-        if (state.isShared) return;
-        document.getElementById('input-board-title').value = state.title;
-        document.getElementById('input-mode-badge').textContent = `${state.size * state.size} 빙고 (${state.size}×${state.size})`;
-        renderInputCells();
-        updateInputProgress();
-        setInputTab('edit');
-        switchView('input');
-      });
-
-      document.getElementById('reset-checks-btn').addEventListener('click', async () => {
-        const ok = await showConfirm('체크 표시 초기화', '현재 빙고판에 체크한 모든 O 표시를 지울까요?');
-        if (!ok) return;
-        state.checked = new Array(state.size * state.size).fill(false);
-        savePersonalChecks();
-        refreshActiveBoard();
-        showToast('체크 상태가 초기화되었습니다.');
-      });
-
-      // Check if opened via shared link (?b=...)
-      if (parseSharedUrl()) {
-        refreshActiveBoard();
-        switchView('board');
-      } else {
-        switchView('select');
-      }
-    }
-
-    window.addEventListener('DOMContentLoaded', initApp);
-  </script>
-</body>
-</html>
+// ... existing code ... -->
