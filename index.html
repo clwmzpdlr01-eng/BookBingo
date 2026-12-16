@@ -2,54 +2,28 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-  <title>책 빙고 — 나만의 독서 빙고판 만들기</title>
-  <meta name="description" content="책 제목으로 나만의 25칸·100칸 빙고판을 만들고 링크로 공유하여 각자 체크한 뒤 고화질 이미지로 저장하세요." />
-
-  <!-- Pretendard & Noto Sans KR Webfonts -->
-  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>책 빙고 — 나만의 독서 빙고판</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
-
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Pretendard', '"Noto Sans KR"', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'sans-serif'],
-          },
-          colors: {
-            cream: {
-              50: '#FDFBF7',
-              100: '#FAF7F2',
-              200: '#F3EDE2',
-              300: '#E7E2D8',
-              400: '#D6CEC0',
-            },
-            ink: {
-              900: '#18181B',
-              800: '#27272A',
-              600: '#52525B',
-              500: '#71717A',
-            }
-          }
-        }
-      }
-    };
-  </script>
-
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Pretendard:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg-cream: #FAF7F2;
-      --card-white: #FFFFFF;
-      --border-warm: #E7E2D8;
-      --ink-black: #18181B;
-      --sky-mark: rgba(56, 189, 248, 0.52);
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F3EFE8;
+      --text-primary: #1F1D1A;
+      --text-secondary: #686259;
+      --text-muted: #9C9488;
+      --border-soft: #E5DFD5;
+      --border-strong: #1F1D1A;
+      --accent: #2C2925;
+      --accent-hover: #433E38;
+      --sky-o: rgba(56, 189, 248, 0.42);
+      --sky-solid: #0284C7;
       --red-pen: #E11D48;
+      --shadow-sm: 0 2px 8px rgba(31, 29, 26, 0.04);
+      --shadow-md: 0 8px 24px rgba(31, 29, 26, 0.07);
     }
 
     * {
@@ -57,34 +31,551 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    html, body {
+    body {
       margin: 0;
       padding: 0;
       background-color: var(--bg-cream);
-      color: var(--ink-black);
-      font-family: 'Pretendard', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
-      overflow-x: hidden;
+      color: var(--text-primary);
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      line-height: 1.5;
       min-height: 100vh;
     }
 
-    /* Subtle editorial paper texture */
-    body::before {
-      content: "";
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 0;
-      background-image: radial-gradient(rgba(24, 24, 27, 0.03) 1px, transparent 0);
-      background-size: 20px 20px;
+    .serif {
+      font-family: 'Gowun Batang', Georgia, serif;
     }
 
-    /* Crisp Board Grid Styling */
-    .bingo-grid-container {
+    .hidden {
+      display: none !important;
+    }
+
+    /* Layout */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(250, 247, 242, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .header-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border: 1.5px solid var(--text-primary);
+      background: #FFF;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .brand-mark span {
+      border: 0.5px solid var(--text-primary);
+    }
+
+    .brand-mark::after {
+      content: '';
+      position: absolute;
+      inset: 3px;
+      border: 2.5px solid rgba(56, 189, 248, 0.75);
+      border-radius: 50%;
+    }
+
+    .brand-title {
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 28px 20px 72px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 11px 18px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.16s ease;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: #FFFFFF;
+      color: var(--text-primary);
+      border-color: var(--border-soft);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      border-color: var(--text-primary);
+      background: #FDFCFA;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 8px 12px;
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+
+    .btn-sm {
+      padding: 7px 12px;
+      font-size: 0.84rem;
+      border-radius: 8px;
+    }
+
+    /* View 1: Select Size */
+    .hero {
+      text-align: center;
+      max-width: 540px;
+      margin: 24px auto 40px;
+    }
+
+    .hero-eyebrow {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      background: var(--bg-subtle);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.75rem, 4vw, 2.3rem);
+      font-weight: 700;
+      margin: 0 0 12px;
+      letter-spacing: -0.03em;
+      line-height: 1.28;
+    }
+
+    .hero p {
+      margin: 0;
+      color: var(--text-secondary);
+      font-size: 0.98rem;
+    }
+
+    .size-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    @media (max-width: 640px) {
+      .size-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .size-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 18px;
+      padding: 28px 24px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+      font-family: inherit;
+      color: inherit;
+    }
+
+    .size-card:hover {
+      border-color: var(--text-primary);
+      box-shadow: var(--shadow-md);
+      transform: translateY(-2px);
+    }
+
+    .size-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .size-badge {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: var(--bg-subtle);
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+
+    .mini-grid-icon {
+      display: grid;
+      gap: 2px;
+      padding: 4px;
+      background: var(--bg-subtle);
+      border-radius: 6px;
+      border: 1px solid var(--border-soft);
+    }
+
+    .mini-grid-icon.g5 {
+      grid-template-columns: repeat(5, 6px);
+      grid-template-rows: repeat(5, 6px);
+    }
+
+    .mini-grid-icon.g10 {
+      grid-template-columns: repeat(10, 3px);
+      grid-template-rows: repeat(10, 3px);
+      gap: 1.5px;
+    }
+
+    .mini-grid-icon i {
+      display: block;
+      background: #FFFFFF;
+      border: 0.5px solid #C8C0B4;
+    }
+
+    .mini-grid-icon i.on {
+      background: rgba(56, 189, 248, 0.55);
+      border-color: #38BDF8;
+    }
+
+    .size-card h2 {
+      margin: 0 0 6px;
+      font-size: 1.45rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .size-card p {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+    }
+
+    .size-card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-soft);
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    /* View 2: Editor */
+    .editor-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .editor-title-group h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .editor-title-group p {
+      margin: 2px 0 0;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+
+    .counter-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #FFFFFF;
+      border: 1.5px solid var(--border-soft);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .counter-pill.complete {
+      border-color: var(--sky-solid);
+      color: var(--sky-solid);
+      background: #F0F9FF;
+    }
+
+    .editor-layout {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      .editor-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: #FFFFFF;
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .panel-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin: 0 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .input-text, .textarea-bulk {
+      width: 100%;
+      border: 1.5px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 10px 13px;
+      font-family: inherit;
+      font-size: 0.93rem;
+      color: var(--text-primary);
+      background: #FDFCFA;
+      transition: border-color 0.15s ease;
+    }
+
+    .input-text:focus, .textarea-bulk:focus {
+      outline: none;
+      border-color: var(--text-primary);
+      background: #FFFFFF;
+    }
+
+    .textarea-bulk {
+      min-height: 112px;
+      resize: vertical;
+      line-height: 1.55;
+    }
+
+    .bulk-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+      margin-bottom: 18px;
+    }
+
+    .slot-list-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-soft);
+    }
+
+    .slot-list {
+      max-height: 440px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-right: 4px;
+    }
+
+    .slot-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .slot-num {
+      width: 32px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-align: right;
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .slot-input {
+      flex: 1;
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 0.88rem;
+      font-family: inherit;
+      color: var(--text-primary);
+      background: #FFFFFF;
+      min-width: 0;
+    }
+
+    .slot-input:focus {
+      outline: none;
+      border-color: var(--text-primary);
+    }
+
+    .slot-clear {
+      width: 28px;
+      height: 28px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      border-radius: 6px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 1rem;
+    }
+
+    .slot-clear:hover {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+
+    /* Bingo Board Visual (Preview & Play) */
+    .board-sheet {
+      background: #FFFFFF;
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 22px 18px 24px;
+      box-shadow: var(--shadow-md);
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    .board-sheet.size-10 {
+      max-width: 780px;
+    }
+
+    .board-header-area {
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .board-title-display {
+      font-size: clamp(1.25rem, 3.2vw, 1.65rem);
+      font-weight: 700;
+      margin: 0;
+      letter-spacing: -0.02em;
+      word-break: keep-all;
+    }
+
+    .board-title-edit-wrap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      max-width: 100%;
+    }
+
+    .board-title-input {
+      font-family: 'Gowun Batang', Georgia, serif;
+      font-size: clamp(1.2rem, 3vw, 1.55rem);
+      font-weight: 700;
+      text-align: center;
+      border: 1px dashed transparent;
+      border-radius: 8px;
+      padding: 4px 10px;
+      color: var(--text-primary);
+      background: transparent;
+      width: 100%;
+      max-width: 420px;
+    }
+
+    .board-title-input:hover,
+    .board-title-input:focus {
+      outline: none;
+      border-color: var(--border-soft);
+      background: var(--bg-cream);
+    }
+
+    .board-meta {
+      margin-top: 6px;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .bingo-frame {
       position: relative;
       width: 100%;
       aspect-ratio: 1 / 1;
-      background-color: #FFFFFF;
-      border: 2px solid #18181B;
+      background: #FFFFFF;
+      border: 2px solid #1F1D1A;
       user-select: none;
     }
 
@@ -94,660 +585,616 @@
       height: 100%;
     }
 
+    .bingo-grid.g5 {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      grid-template-rows: repeat(5, minmax(0, 1fr));
+    }
+
+    .bingo-grid.g10 {
+      grid-template-columns: repeat(10, minmax(0, 1fr));
+      grid-template-rows: repeat(10, minmax(0, 1fr));
+    }
+
     .bingo-cell {
       position: relative;
+      border-right: 1px solid #1F1D1A;
+      border-bottom: 1px solid #1F1D1A;
+      background: #FFFFFF;
       display: flex;
       align-items: center;
       justify-content: center;
       text-align: center;
-      border-right: 1.5px solid #18181B;
-      border-bottom: 1.5px solid #18181B;
-      background-color: #FFFFFF;
+      padding: 4px;
       overflow: hidden;
-      transition: background-color 0.15s ease;
-    }
-
-    .bingo-cell.interactive {
       cursor: pointer;
+      transition: background-color 0.12s ease;
     }
 
-    .bingo-cell.interactive:hover {
-      background-color: #F8FAFC;
-    }
-
-    .bingo-cell.interactive:active {
-      background-color: #F0F9FF;
-    }
-
-    /* Remove outer double borders on last row/column */
-    .bingo-grid[data-size="5"] .bingo-cell:nth-child(5n) {
+    .bingo-grid.g5 .bingo-cell:nth-child(5n) {
       border-right: none;
     }
-    .bingo-grid[data-size="5"] .bingo-cell:nth-child(n+21) {
-      border-bottom: none;
-    }
-    .bingo-grid[data-size="10"] .bingo-cell:nth-child(10n) {
-      border-right: none;
-    }
-    .bingo-grid[data-size="10"] .bingo-cell:nth-child(n+91) {
+    .bingo-grid.g5 .bingo-cell:nth-child(n + 21) {
       border-bottom: none;
     }
 
-    /* Book title typography inside cells */
+    .bingo-grid.g10 .bingo-cell:nth-child(10n) {
+      border-right: none;
+    }
+    .bingo-grid.g10 .bingo-cell:nth-child(n + 91) {
+      border-bottom: none;
+    }
+
+    .bingo-cell.readonly {
+      cursor: default;
+    }
+
+    .bingo-cell:not(.readonly):hover {
+      background: #FAF8F5;
+    }
+
     .cell-text {
       position: relative;
-      z-index: 10;
-      width: 100%;
-      max-height: 100%;
+      z-index: 2;
       word-break: keep-all;
       overflow-wrap: break-word;
-      line-height: 1.24;
+      line-height: 1.22;
       font-weight: 500;
-      color: #18181B;
+      color: var(--text-primary);
       display: -webkit-box;
       -webkit-box-orient: vertical;
       overflow: hidden;
+      max-width: 100%;
+    }
+
+    .g5 .cell-text {
+      -webkit-line-clamp: 4;
+      padding: 2px;
+    }
+
+    .g10 .cell-text {
+      -webkit-line-clamp: 3;
+      line-height: 1.12;
+      padding: 1px;
+    }
+
+    .cell-placeholder {
+      color: #D2CBC0;
+      font-size: 0.72rem;
     }
 
     /* Sky-blue translucent O mark */
-    .sky-o-overlay {
+    .cell-o-mark {
       position: absolute;
-      inset: 0;
-      z-index: 20;
+      inset: 11%;
+      z-index: 1;
       pointer-events: none;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      animation: markPop 0.18s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      opacity: 0;
+      transform: scale(0.82);
+      transition: opacity 0.16s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    @keyframes markPop {
-      0% {
-        transform: scale(0.78);
-        opacity: 0;
-      }
-      100% {
-        transform: scale(1);
-        opacity: 1;
-      }
+    .bingo-cell.checked .cell-o-mark {
+      opacity: 1;
+      transform: scale(1);
     }
 
-    /* Red pen SVG overlay across whole board */
-    .red-pen-overlay {
+    /* Red pen lines SVG overlay */
+    .bingo-lines-svg {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
-      z-index: 30;
+      z-index: 3;
       pointer-events: none;
     }
 
-    .red-pen-line {
-      stroke-dasharray: 1500;
-      stroke-dashoffset: 0;
-      animation: drawPen 0.35s ease-out forwards;
+    /* Play View Controls */
+    .play-toolbar {
+      max-width: 640px;
+      margin: 0 auto 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
     }
 
-    @keyframes drawPen {
-      from {
-        stroke-dashoffset: 1500;
-      }
-      to {
-        stroke-dashoffset: 0;
-      }
+    .play-toolbar.size-10 {
+      max-width: 780px;
     }
 
-    /* Custom subtle scrollbar */
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
+    .status-badges {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
     }
-    ::-webkit-scrollbar-track {
-      background: transparent;
+
+    .stat-chip {
+      background: #FFFFFF;
+      border: 1px solid var(--border-soft);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-primary);
     }
-    ::-webkit-scrollbar-thumb {
-      background: #D6CEC0;
-      border-radius: 9999px;
+
+    .stat-chip strong {
+      color: var(--sky-solid);
     }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #A8A29E;
+
+    .stat-chip.bingo-count strong {
+      color: var(--red-pen);
+    }
+
+    .action-bar {
+      max-width: 640px;
+      margin: 18px auto 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .action-bar.size-10 {
+      max-width: 780px;
+    }
+
+    .shared-notice {
+      max-width: 640px;
+      margin: 0 auto 14px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .shared-notice.size-10 {
+      max-width: 780px;
+    }
+
+    /* Modal & Toast */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(25, 23, 20, 0.55);
+      backdrop-filter: blur(3px);
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-card {
+      background: #FFFFFF;
+      border-radius: 18px;
+      max-width: 460px;
+      width: 100%;
+      padding: 24px;
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.2);
+      border: 1px solid var(--border-soft);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .modal-header h3 {
+      margin: 0;
+      font-size: 1.12rem;
+      font-weight: 700;
+    }
+
+    .share-url-box {
+      display: flex;
+      gap: 8px;
+      margin: 14px 0;
+    }
+
+    .share-url-input {
+      flex: 1;
+      border: 1.5px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.84rem;
+      background: var(--bg-cream);
+      color: var(--text-primary);
+      min-width: 0;
+    }
+
+    .preview-img-wrap {
+      margin: 12px 0 14px;
+      background: var(--bg-cream);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+      max-height: 58vh;
+      overflow: auto;
+    }
+
+    .preview-img-wrap img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+      border-radius: 6px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: #1F1D1A;
+      color: #FFFFFF;
+      padding: 11px 20px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.22);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 80;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 480px) {
+      .container {
+        padding: 20px 14px 60px;
+      }
+      .board-sheet {
+        padding: 16px 12px 18px;
+      }
+      .bingo-cell {
+        padding: 2px;
+      }
     }
   </style>
 </head>
-<body class="antialiased selection:bg-sky-200 selection:text-ink-900">
+<body>
 
-  <!-- Main App Wrapper -->
-  <div id="app" class="relative z-10 min-h-screen flex flex-col">
+  <header class="app-header">
+    <div class="header-inner">
+      <a href="#/" class="brand" id="brandHomeBtn">
+        <div class="brand-mark" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+        <span class="brand-title">책 빙고</span>
+      </a>
+      <div id="headerRightActions"></div>
+    </div>
+  </header>
 
-    <!-- Top Navigation Bar -->
-    <header class="sticky top-0 z-40 bg-cream-100/90 backdrop-blur-md border-b border-cream-300">
-      <div class="max-w-4xl mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between">
-        <button id="nav-home-btn" type="button" class="flex items-center gap-2.5 text-left group focus:outline-none">
-          <div class="w-8 h-8 rounded-lg bg-ink-900 text-white flex items-center justify-center shadow-sm group-hover:bg-ink-800 transition">
-            <!-- Minimal 3x3 Grid Book Icon -->
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-              <rect x="3" y="3" width="18" height="18" rx="2" />
-              <line x1="9" y1="3" x2="9" y2="21" />
-              <line x1="15" y1="3" x2="15" y2="21" />
-              <line x1="3" y1="9" x2="21" y2="9" />
-              <line x1="3" y1="15" x2="21" y2="15" />
-            </svg>
-          </div>
+  <main class="container">
+    <!-- VIEW 1: 빙고판 크기 선택 -->
+    <section id="viewSelect">
+      <div class="hero">
+        <span class="hero-eyebrow">Book Bingo Maker</span>
+        <h1 class="serif">읽은 책으로 채우는<br />나만의 독서 빙고판</h1>
+        <p>책 제목을 담아 빙고판을 만들고 링크로 공유해 보세요.<br />각자 읽은 책을 체크하고 한 장의 이미지로 간직할 수 있습니다.</p>
+      </div>
+
+      <div class="size-grid">
+        <button type="button" class="size-card" id="selectSize5Btn">
           <div>
-            <span class="font-bold text-base sm:text-lg tracking-tight text-ink-900">책 빙고</span>
-            <span class="hidden sm:inline-block ml-2 text-xs text-ink-500 font-medium">BOOK BINGO</span>
+            <div class="size-card-top">
+              <span class="size-badge">5 × 5 · 총 25칸</span>
+              <div class="mini-grid-icon g5" aria-hidden="true">
+                <i class="on"></i><i></i><i></i><i></i><i></i>
+                <i></i><i class="on"></i><i></i><i></i><i></i>
+                <i></i><i></i><i class="on"></i><i></i><i></i>
+                <i></i><i></i><i></i><i class="on"></i><i></i>
+                <i></i><i></i><i></i><i></i><i class="on"></i>
+              </div>
+            </div>
+            <h2 style="margin-top: 16px;">25빙고</h2>
+            <p>가볍게 즐기는 기본 독서 빙고입니다. 올해의 인생 책이나 테마별 추천 도서 25권을 모아보세요.</p>
+          </div>
+          <div class="size-card-footer">
+            <span>25칸 빙고판 만들기</span>
+            <span>→</span>
           </div>
         </button>
 
-        <div class="flex items-center gap-2">
-          <button id="nav-new-btn" type="button" class="hidden px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs sm:text-sm font-medium bg-white border border-cream-300 text-ink-800 hover:bg-cream-200/60 transition shadow-2xs">
-            + 새 빙고판 만들기
-          </button>
-        </div>
-      </div>
-    </header>
-
-    <!-- Main Content Container -->
-    <main class="flex-1 w-full max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
-
-      <!-- ========================================================= -->
-      <!-- VIEW 1: SIZE SELECTION SCREEN (첫 화면)                   -->
-      <!-- ========================================================= -->
-      <section id="view-select" class="space-y-8 sm:space-y-10 py-2 sm:py-6">
-        <div class="text-center max-w-xl mx-auto space-y-3">
-          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-cream-300 text-xs font-medium text-ink-600 shadow-2xs">
-            <span>로그인 없이 바로 제작 · 링크 공유 · 이미지 저장</span>
+        <button type="button" class="size-card" id="selectSize10Btn">
+          <div>
+            <div class="size-card-top">
+              <span class="size-badge">10 × 10 · 총 100칸</span>
+              <div class="mini-grid-icon g10" id="miniGrid10Icon" aria-hidden="true"></div>
+            </div>
+            <h2 style="margin-top: 16px;">100빙고</h2>
+            <p>긴 호흡으로 채워가는 대장정 빙고입니다. 필독서 목록이나 다독 챌린지 100권을 한눈에 담아보세요.</p>
           </div>
-          <h1 class="text-2xl sm:text-4xl font-bold tracking-tight text-ink-900 leading-snug">
-            나만의 책 빙고판을 만들고<br class="sm:hidden" /> 함께 채워보세요
-          </h1>
-          <p class="text-sm sm:text-base text-ink-600 leading-relaxed">
-            읽었거나 읽고 싶은 책 제목으로 빙고판을 구성해 링크로 공유하세요.<br class="hidden sm:inline" />
-            링크를 받은 사람마다 각자의 독서 기록을 독립적으로 체크할 수 있습니다.
-          </p>
-        </div>
-
-        <!-- Two Size Cards -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 max-w-2xl mx-auto">
-          <!-- Card 1: 25 Bingo (5x5) -->
-          <button type="button" data-select-size="5" class="group relative flex flex-col justify-between text-left bg-white rounded-2xl p-6 sm:p-7 border border-cream-300 hover:border-ink-900 shadow-xs hover:shadow-md transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-ink-900">
-            <div class="space-y-4">
-              <div class="flex items-center justify-between">
-                <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-cream-100 text-ink-800 text-xs font-semibold">
-                  5 × 5 그리드
-                </span>
-                <!-- Mini 5x5 grid illustration -->
-                <div class="grid grid-cols-5 gap-0.5 w-9 h-9 p-1 rounded-lg bg-cream-100 border border-cream-300 group-hover:border-ink-900 transition">
-                  <span class="bg-ink-900/20 rounded-[1px]"></span><span class="bg-ink-900/20 rounded-[1px]"></span><span class="bg-sky-400/70 rounded-[1px]"></span><span class="bg-ink-900/20 rounded-[1px]"></span><span class="bg-ink-900/20 rounded-[1px]"></span>
-                  <span class="bg-ink-900/20 rounded-[1px]"></span><span class="bg-sky-400/70 rounded-[1px]"></span><span class="bg-ink-900/20 rounded-[1px]"></span><span class="bg-ink-900/20 rounded-[1px]"></span><span class="bg-ink-900/20 rounded-[1px]"></span>
-                  <span class="bg-sky-400/70 rounded-[1px]"></span><span class="bg-ink-900/20 rounded-[1px]"></span><span class="bg-sky-400/70 rounded-[1px]"></span><span class="bg-ink-900/20 rounded-[1px]"></span><span class="bg-ink-900/20 rounded-[1px]"></span>
-                  <span class="bg-ink-900/20 rounded-[1px]"></span><span class="bg-ink-900/20 rounded-[1px]"></span><span class="bg-ink-900/20 rounded-[1px]"></span><span class="bg-sky-400/70 rounded-[1px]"></span><span class="bg-ink-900/20 rounded-[1px]"></span>
-                  <span class="bg-ink-900/20 rounded-[1px]"></span><span class="bg-ink-900/20 rounded-[1px]"></span><span class="bg-ink-900/20 rounded-[1px]"></span><span class="bg-ink-900/20 rounded-[1px]"></span><span class="bg-sky-400/70 rounded-[1px]"></span>
-                </div>
-              </div>
-
-              <div>
-                <h2 class="text-xl sm:text-2xl font-bold text-ink-900">25 빙고</h2>
-                <p class="mt-1 text-sm text-ink-500 font-medium">총 25칸 · 가볍고 알차게 즐기는 독서 빙고</p>
-              </div>
-
-              <p class="text-xs sm:text-sm text-ink-600 leading-relaxed">
-                올해의 인생책, 특정 작가의 대표작, 독서 모임 추천 도서 등 25권의 책으로 깔끔하게 구성하기 좋습니다.
-              </p>
-            </div>
-
-            <div class="mt-6 pt-4 border-t border-cream-200 flex items-center justify-between text-sm font-semibold text-ink-900">
-              <span>25칸 빙고 만들기</span>
-              <span class="transform group-hover:translate-x-1 transition">→</span>
-            </div>
-          </button>
-
-          <!-- Card 2: 100 Bingo (10x10) -->
-          <button type="button" data-select-size="10" class="group relative flex flex-col justify-between text-left bg-white rounded-2xl p-6 sm:p-7 border border-cream-300 hover:border-ink-900 shadow-xs hover:shadow-md transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-ink-900">
-            <div class="space-y-4">
-              <div class="flex items-center justify-between">
-                <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-cream-100 text-ink-800 text-xs font-semibold">
-                  10 × 10 그리드
-                </span>
-                <!-- Mini 10x10 dense grid illustration -->
-                <div class="grid grid-cols-5 gap-[1px] w-9 h-9 p-1 rounded-lg bg-cream-100 border border-cream-300 group-hover:border-ink-900 transition">
-                  <span class="bg-ink-900/30"></span><span class="bg-sky-400/80"></span><span class="bg-ink-900/30"></span><span class="bg-ink-900/30"></span><span class="bg-sky-400/80"></span>
-                  <span class="bg-sky-400/80"></span><span class="bg-ink-900/30"></span><span class="bg-sky-400/80"></span><span class="bg-ink-900/30"></span><span class="bg-ink-900/30"></span>
-                  <span class="bg-ink-900/30"></span><span class="bg-sky-400/80"></span><span class="bg-ink-900/30"></span><span class="bg-sky-400/80"></span><span class="bg-ink-900/30"></span>
-                  <span class="bg-ink-900/30"></span><span class="bg-ink-900/30"></span><span class="bg-sky-400/80"></span><span class="bg-ink-900/30"></span><span class="bg-sky-400/80"></span>
-                  <span class="bg-sky-400/80"></span><span class="bg-ink-900/30"></span><span class="bg-ink-900/30"></span><span class="bg-sky-400/80"></span><span class="bg-ink-900/30"></span>
-                </div>
-              </div>
-
-              <div>
-                <h2 class="text-xl sm:text-2xl font-bold text-ink-900">100 빙고</h2>
-                <p class="mt-1 text-sm text-ink-500 font-medium">총 100칸 · 묵직하게 채우는 장기 독서 챌린지</p>
-              </div>
-
-              <p class="text-xs sm:text-sm text-ink-600 leading-relaxed">
-                세계문학 전집, 한국소설 100선, 평생 읽을 고전 리스트 등 100권의 방대한 독서 목록을 한눈에 담아보세요.
-              </p>
-            </div>
-
-            <div class="mt-6 pt-4 border-t border-cream-200 flex items-center justify-between text-sm font-semibold text-ink-900">
-              <span>100칸 빙고 만들기</span>
-              <span class="transform group-hover:translate-x-1 transition">→</span>
-            </div>
-          </button>
-        </div>
-
-        <!-- Subtle Usage Guide -->
-        <div class="max-w-2xl mx-auto bg-white/80 rounded-2xl border border-cream-300 p-5 sm:p-6">
-          <h3 class="text-xs font-bold uppercase tracking-wider text-ink-500 mb-3">이용 안내</h3>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs sm:text-sm text-ink-600">
-            <div class="space-y-1">
-              <div class="font-semibold text-ink-900">01. 목록 한 번에 입력</div>
-              <p class="leading-relaxed">메모장에 적어둔 책 목록을 복사해 붙여넣으면 각 칸에 자동으로 채워집니다.</p>
-            </div>
-            <div class="space-y-1">
-              <div class="font-semibold text-ink-900">02. 고유 링크로 공유</div>
-              <p class="leading-relaxed">생성된 링크를 공유하면 누구나 원본 그대로 빙고판을 열고 각자 체크할 수 있습니다.</p>
-            </div>
-            <div class="space-y-1">
-              <div class="font-semibold text-ink-900">03. 빨간펜 & 이미지 저장</div>
-              <p class="leading-relaxed">한 줄을 완성할 때마다 빨간펜이 그어지며, 완성된 빙고판을 고화질 PNG로 저장합니다.</p>
-            </div>
+          <div class="size-card-footer">
+            <span>100칸 빙고판 만들기</span>
+            <span>→</span>
           </div>
-        </div>
-      </section>
-
-      <!-- ========================================================= -->
-      <!-- VIEW 2: BOOK TITLE INPUT SCREEN (책 제목 입력)            -->
-      <!-- ========================================================= -->
-      <section id="view-input" class="hidden space-y-6">
-        <!-- Header & Progress Bar -->
-        <div class="bg-white rounded-2xl border border-cream-300 p-5 sm:p-6 shadow-2xs space-y-4">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <div class="flex items-center gap-2">
-                <button id="back-to-select-btn" type="button" class="text-xs font-medium text-ink-500 hover:text-ink-900 transition">
-                  ← 크기 다시 선택
-                </button>
-                <span class="text-cream-400">|</span>
-                <span id="input-mode-badge" class="text-xs font-semibold text-ink-800 bg-cream-100 px-2.5 py-0.5 rounded-md">
-                  25 빙고 (5×5)
-                </span>
-              </div>
-              <h1 class="mt-1.5 text-xl sm:text-2xl font-bold text-ink-900">책 제목 입력하기</h1>
-            </div>
-
-            <!-- Live Counter -->
-            <div class="flex items-center gap-3 self-start sm:self-center bg-cream-100 px-4 py-2.5 rounded-xl border border-cream-300">
-              <span class="text-xs font-medium text-ink-600">입력 완료</span>
-              <span id="input-counter" class="text-base sm:text-lg font-bold tabular-nums text-ink-900">0 / 25</span>
-            </div>
-          </div>
-
-          <!-- Progress Bar -->
-          <div class="w-full h-2 bg-cream-200 rounded-full overflow-hidden">
-            <div id="input-progress-bar" class="h-full bg-ink-900 transition-all duration-200 rounded-full" style="width: 0%"></div>
-          </div>
-
-          <!-- Optional Board Title Input right here or later -->
-          <div class="pt-1">
-            <label for="input-board-title" class="block text-xs font-semibold text-ink-600 mb-1.5">빙고판 제목 (완성 후에도 수정 가능)</label>
-            <input id="input-board-title" type="text" maxlength="40" value="나의 책 빙고" placeholder="예: 2026 올해의 독서 빙고"
-              class="w-full px-3.5 py-2.5 rounded-xl bg-cream-50 border border-cream-300 text-sm sm:text-base font-medium text-ink-900 focus:outline-none focus:bg-white focus:border-ink-900 transition" />
-          </div>
-        </div>
-
-        <!-- Bulk Paste Box -->
-        <div class="bg-white rounded-2xl border border-cream-300 p-5 sm:p-6 shadow-2xs space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 class="text-sm sm:text-base font-bold text-ink-900">여러 권 한 번에 붙여넣기</h2>
-              <p class="text-xs text-ink-500 mt-0.5">줄바꿈(Enter)으로 구분된 책 제목을 붙여넣으면 빈 칸부터 순서대로 자동 입력됩니다.</p>
-            </div>
-            <div class="flex items-center gap-2">
-              <button id="clear-all-inputs-btn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-medium text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition">
-                전체 비우기
-              </button>
-            </div>
-          </div>
-
-          <textarea id="bulk-paste-textarea" rows="4"
-            placeholder="예시:&#10;소년이 온다&#10;채식주의자&#10;작별하지 않는다&#10;모순&#10;물고기는 존재하지 않는다"
-            class="w-full p-3.5 rounded-xl bg-cream-50 border border-cream-300 text-sm text-ink-900 placeholder:text-ink-500/60 focus:outline-none focus:bg-white focus:border-ink-900 transition resize-y"></textarea>
-
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="text-xs text-ink-500">팁: 텍스트를 붙여넣으면 즉시 반영되며, 아래 버튼으로 덮어쓸 수도 있습니다.</span>
-            <div class="flex items-center gap-2">
-              <button id="bulk-fill-empty-btn" type="button" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-cream-200 text-ink-900 hover:bg-cream-300 transition">
-                빈 칸에 채우기
-              </button>
-              <button id="bulk-replace-all-btn" type="button" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-ink-900 text-white hover:bg-ink-800 transition">
-                1번 칸부터 덮어쓰기
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Tabs for Mobile / Desktop Split: Individual Inputs & Live Preview -->
-        <div class="space-y-4">
-          <div class="flex items-center justify-between border-b border-cream-300 pb-2">
-            <div class="flex items-center gap-2">
-              <button id="tab-edit-list" type="button" class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-ink-900 text-white transition">
-                칸별 입력 및 수정
-              </button>
-              <button id="tab-live-preview" type="button" class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-white text-ink-600 border border-cream-300 hover:text-ink-900 transition">
-                빙고판 미리보기
-              </button>
-            </div>
-            <span class="hidden sm:inline text-xs text-ink-500">각 칸을 직접 수정하거나 개별 삭제(×)할 수 있습니다</span>
-          </div>
-
-          <!-- Individual Cell Inputs Grid -->
-          <div id="panel-edit-list" class="bg-white rounded-2xl border border-cream-300 p-4 sm:p-6 shadow-2xs">
-            <div id="cell-inputs-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3">
-              <!-- Generated dynamically -->
-            </div>
-          </div>
-
-          <!-- Live Preview Panel -->
-          <div id="panel-live-preview" class="hidden bg-white rounded-2xl border border-cream-300 p-4 sm:p-8 shadow-2xs">
-            <div class="max-w-lg mx-auto space-y-4">
-              <div class="text-center">
-                <span class="text-xs font-medium text-ink-500">실시간 미리보기</span>
-                <h3 id="preview-board-title" class="text-lg sm:text-xl font-bold text-ink-900 mt-0.5">나의 책 빙고</h3>
-              </div>
-              <div id="preview-board-wrapper" class="w-full">
-                <!-- Preview grid injected here -->
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Sticky Bottom Complete Action Bar -->
-        <div class="sticky bottom-4 z-30 bg-white/95 backdrop-blur-md rounded-2xl border border-cream-300 p-3.5 sm:p-4 shadow-lg flex items-center justify-between gap-4">
-          <div class="text-xs sm:text-sm">
-            <span class="text-ink-500">남은 칸: </span>
-            <strong id="remaining-count" class="text-ink-900 font-bold">25칸</strong>
-          </div>
-          <button id="complete-board-btn" type="button" disabled
-            class="px-5 sm:px-7 py-3 rounded-xl text-sm sm:text-base font-bold bg-ink-900 text-white disabled:bg-cream-300 disabled:text-ink-500 disabled:cursor-not-allowed hover:bg-ink-800 transition shadow-xs">
-            빙고판 완성하기
-          </button>
-        </div>
-      </section>
-
-      <!-- ========================================================= -->
-      <!-- VIEW 3: COMPLETED BOARD & PLAY SCREEN (완성 및 플레이)    -->
-      <!-- ========================================================= -->
-      <section id="view-board" class="hidden space-y-5 sm:space-y-6">
-
-        <!-- Status & Mode Banner -->
-        <div id="shared-mode-banner" class="hidden bg-white rounded-2xl border border-cream-300 px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
-          <div class="flex items-center gap-2 text-ink-800">
-            <span class="inline-block w-2 h-2 rounded-full bg-sky-400"></span>
-            <span class="font-semibold">공유받은 빙고판</span>
-            <span class="text-ink-500">· 원본 수정 불가 · 체크 상태는 내 기기에만 저장됩니다</span>
-          </div>
-          <button id="banner-create-own-btn" type="button" class="text-xs font-semibold text-ink-900 underline underline-offset-2 hover:text-ink-600">
-            나도 빙고판 만들기 →
-          </button>
-        </div>
-
-        <!-- Main Board Card -->
-        <div class="bg-white rounded-2xl sm:rounded-3xl border border-cream-300 p-4 sm:p-8 shadow-xs">
-          <div class="max-w-xl mx-auto space-y-4 sm:space-y-5">
-
-            <!-- Board Header: Title & Bingo Counter -->
-            <div class="flex flex-col items-center text-center space-y-2">
-              <!-- Title Display / Edit Container -->
-              <div id="board-title-display-wrap" class="flex items-center justify-center gap-2 max-w-full">
-                <h1 id="board-title-heading" class="text-xl sm:text-2xl font-bold tracking-tight text-ink-900 break-keep">
-                  나의 책 빙고
-                </h1>
-                <button id="edit-title-btn" type="button" title="빙고판 제목 수정"
-                  class="p-1.5 rounded-lg text-ink-500 hover:text-ink-900 hover:bg-cream-100 transition">
-                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M12 20h9" />
-                    <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
-                  </svg>
-                </button>
-              </div>
-
-              <!-- Inline Title Edit Input (Creator Mode Only) -->
-              <div id="board-title-edit-wrap" class="hidden flex items-center justify-center gap-2 w-full max-w-md">
-                <input id="board-title-edit-input" type="text" maxlength="40"
-                  class="flex-1 px-3 py-1.5 rounded-xl bg-cream-50 border border-ink-900 text-center text-base sm:text-lg font-bold text-ink-900 focus:outline-none" />
-                <button id="save-title-btn" type="button" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-ink-900 text-white hover:bg-ink-800">
-                  확인
-                </button>
-              </div>
-
-              <!-- Stats Pill Row -->
-              <div class="flex flex-wrap items-center justify-center gap-2 pt-0.5">
-                <span id="checked-count-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-50 border border-sky-200 text-xs font-semibold text-sky-900">
-                  <span class="w-2.5 h-2.5 rounded-full border-2 border-sky-400 inline-block"></span>
-                  <span id="checked-count-text">0 / 25 읽음</span>
-                </span>
-                <span id="bingo-line-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cream-100 border border-cream-300 text-xs font-semibold text-ink-700">
-                  <span class="w-3 h-0.5 bg-rose-600 inline-block"></span>
-                  <span id="bingo-line-text">0 빙고</span>
-                </span>
-              </div>
-            </div>
-
-            <!-- Interactive Bingo Grid Wrapper -->
-            <div id="active-board-wrapper" class="w-full">
-              <!-- Rendered dynamically -->
-            </div>
-
-            <!-- Helper Caption -->
-            <p class="text-center text-xs text-ink-500">
-              칸을 눌러 읽은 책을 체크하세요 · 한 줄이 완성되면 빨간펜이 표시됩니다
-            </p>
-          </div>
-        </div>
-
-        <!-- Primary Action Buttons (Share & Save Image) -->
-        <div class="max-w-xl mx-auto grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <button id="share-board-btn" type="button"
-            class="flex items-center justify-center gap-2 w-full py-3.5 px-5 rounded-2xl bg-white border border-cream-300 hover:border-ink-900 text-ink-900 font-bold text-sm sm:text-base shadow-2xs transition">
-            <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <circle cx="18" cy="5" r="3" />
-              <circle cx="6" cy="12" r="3" />
-              <circle cx="18" cy="19" r="3" />
-              <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
-              <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
-            </svg>
-            <span>공유하기</span>
-          </button>
-
-          <button id="download-png-btn" type="button"
-            class="flex items-center justify-center gap-2 w-full py-3.5 px-5 rounded-2xl bg-ink-900 hover:bg-ink-800 text-white font-bold text-sm sm:text-base shadow-xs transition">
-            <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-              <polyline points="7 10 12 15 17 10" />
-              <line x1="12" y1="15" x2="12" y2="3" />
-            </svg>
-            <span>이미지로 저장 (PNG)</span>
-          </button>
-        </div>
-
-        <!-- Secondary Creator Actions -->
-        <div id="creator-secondary-actions" class="max-w-xl mx-auto flex items-center justify-center gap-4 pt-1">
-          <button id="edit-books-btn" type="button" class="text-xs sm:text-sm font-medium text-ink-600 hover:text-ink-900 underline underline-offset-4 transition">
-            책 목록 수정하기
-          </button>
-          <span class="text-cream-400">·</span>
-          <button id="reset-checks-btn" type="button" class="text-xs sm:text-sm font-medium text-ink-600 hover:text-rose-600 underline underline-offset-4 transition">
-            내 체크 표시 초기화
-          </button>
-        </div>
-      </section>
-
-    </main>
-
-    <!-- Footer -->
-    <footer class="relative z-10 border-t border-cream-300/80 py-6 text-center text-xs text-ink-500">
-      <div class="max-w-4xl mx-auto px-4">
-        책 빙고 (Book Bingo) · 나만의 독서 기록을 만들고 공유하세요
-      </div>
-    </footer>
-  </div>
-
-  <!-- ========================================================= -->
-  <!-- SHARE MODAL                                               -->
-  <!-- ========================================================= -->
-  <div id="share-modal" class="hidden fixed inset-0 z-50 bg-ink-900/40 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl border border-cream-300 p-6 shadow-xl space-y-5">
-      <div class="flex items-center justify-between">
-        <h3 class="text-lg font-bold text-ink-900">빙고판 링크 공유하기</h3>
-        <button id="close-share-modal-btn" type="button" class="p-1.5 rounded-xl text-ink-500 hover:bg-cream-100 hover:text-ink-900">
-          ✕
         </button>
       </div>
+    </section>
 
-      <p class="text-xs sm:text-sm text-ink-600 leading-relaxed">
-        이 링크를 받은 사람은 회원가입 없이 바로 빙고판을 열고 <strong>각자의 체크 상태를 독립적으로 기록</strong>할 수 있습니다. (원본 책 목록은 잠금 상태로 보호됩니다)
+    <!-- VIEW 2: 책 제목 입력 -->
+    <section id="viewEditor" class="hidden">
+      <div class="editor-topbar">
+        <div class="editor-title-group">
+          <h1 id="editorHeading">25빙고 책 제목 입력</h1>
+          <p>모든 칸을 채우면 빙고판을 완성하고 공유할 수 있습니다.</p>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <div class="counter-pill" id="titleCounter">0 / 25</div>
+          <button type="button" class="btn btn-primary" id="completeBoardBtn" disabled>빙고판 완성하기</button>
+        </div>
+      </div>
+
+      <div class="editor-layout">
+        <!-- 좌측: 제목 입력 영역 -->
+        <div class="panel">
+          <div style="margin-bottom: 16px;">
+            <label class="field-label" for="editorBoardTitleInput">빙고판 제목</label>
+            <input type="text" id="editorBoardTitleInput" class="input-text" maxlength="40" value="나의 책 빙고" placeholder="나의 책 빙고" />
+          </div>
+
+          <div>
+            <label class="field-label" for="bulkTextarea">여러 책 제목 한 번에 붙여넣기 (줄바꿈으로 구분)</label>
+            <textarea id="bulkTextarea" class="textarea-bulk" placeholder="여기에 책 제목 목록을 붙여넣으세요.&#10;예시:&#10;이방인&#10;데미안&#10;참을 수 없는 존재의 가벼움"></textarea>
+            <div class="bulk-actions">
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-secondary btn-sm" id="applyBulkBtn">빈 칸부터 채우기</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="replaceBulkBtn">처음부터 덮어쓰기</button>
+              </div>
+              <button type="button" class="btn btn-ghost btn-sm" id="fillSampleBtn">예시 채우기</button>
+            </div>
+          </div>
+
+          <div class="slot-list-header">
+            <span style="font-size:0.86rem; font-weight:700;">개별 칸 편집</span>
+            <button type="button" class="btn btn-ghost btn-sm" id="clearAllSlotsBtn">전체 비우기</button>
+          </div>
+          <div class="slot-list" id="slotList"></div>
+        </div>
+
+        <!-- 우측: 실시간 미리보기 -->
+        <div class="panel" style="position: sticky; top: 76px;">
+          <div class="panel-title">
+            <span>빙고판 실시간 미리보기</span>
+            <span style="font-size:0.8rem; font-weight:500; color:var(--text-secondary);" id="previewSizeLabel">5×5</span>
+          </div>
+          <div class="bingo-frame">
+            <div class="bingo-grid g5" id="previewGrid"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: 완성된 빙고판 (체크 / 공유 / 저장) -->
+    <section id="viewBoard" class="hidden">
+      <div class="shared-notice hidden" id="sharedNotice">
+        <span>공유받은 책 빙고판입니다. 책 제목은 수정할 수 없으며, 내 체크 기록은 이 기기에만 독립적으로 저장됩니다.</span>
+        <button type="button" class="btn btn-secondary btn-sm" id="createMyOwnBtn">나도 만들기</button>
+      </div>
+
+      <div class="play-toolbar" id="playToolbar">
+        <div class="status-badges">
+          <div class="stat-chip">읽은 책 <strong id="checkedCountText">0</strong> / <span id="totalCountText">25</span></div>
+          <div class="stat-chip bingo-count">완성 빙고 <strong id="bingoLineCountText">0</strong>줄</div>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-ghost btn-sm hidden" id="editBooksBtn">목록 수정</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="resetChecksBtn">체크 초기화</button>
+        </div>
+      </div>
+
+      <div class="board-sheet" id="boardSheet">
+        <div class="board-header-area">
+          <div id="boardTitleContainer"></div>
+          <div class="board-meta">
+            <span id="boardMetaSize">5×5 BOOK BINGO</span>
+            <span>·</span>
+            <span id="boardMetaProgress">0/25 완료</span>
+          </div>
+        </div>
+
+        <div class="bingo-frame" id="playBingoFrame">
+          <div class="bingo-grid g5" id="playGrid"></div>
+          <svg class="bingo-lines-svg" id="bingoLinesSvg" viewBox="0 0 1000 1000" preserveAspectRatio="none"></svg>
+        </div>
+      </div>
+
+      <div class="action-bar" id="actionBar">
+        <button type="button" class="btn btn-primary" id="shareBoardBtn">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+          공유하기
+        </button>
+        <button type="button" class="btn btn-secondary" id="downloadImgBtn">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          이미지 저장
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- 공유 모달 -->
+  <div class="modal-backdrop hidden" id="shareModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>빙고판 링크 공유</h3>
+        <button type="button" class="btn btn-ghost btn-sm" id="closeShareModalBtn">✕</button>
+      </div>
+      <p style="margin:0; font-size:0.88rem; color:var(--text-secondary);">
+        아래 고유 링크를 공유하면 누구나 로그인 없이 접속해 각자의 독서 기록을 독립적으로 체크할 수 있습니다.
       </p>
-
-      <div class="flex items-center gap-2 bg-cream-100 p-2 rounded-xl border border-cream-300">
-        <input id="share-url-input" type="text" readonly
-          class="flex-1 bg-transparent text-xs text-ink-700 px-2 focus:outline-none select-all" />
-        <button id="copy-link-btn" type="button" class="shrink-0 px-3.5 py-2 rounded-lg bg-ink-900 text-white text-xs font-semibold hover:bg-ink-800 transition">
-          링크 복사
-        </button>
+      <div class="share-url-box">
+        <input type="text" class="share-url-input" id="shareUrlInput" readonly />
+        <button type="button" class="btn btn-primary btn-sm" id="copyUrlBtn">복사</button>
       </div>
-
-      <div id="native-share-wrap" class="hidden">
-        <button id="native-share-btn" type="button" class="w-full py-3 rounded-xl bg-cream-200 hover:bg-cream-300 text-ink-900 font-semibold text-sm transition">
-          다른 앱으로 바로 공유하기
-        </button>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:16px;">
+        <button type="button" class="btn btn-secondary btn-sm hidden" id="nativeShareBtn">기기 공유 창 열기</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="doneShareModalBtn">닫기</button>
       </div>
     </div>
   </div>
 
-  <!-- ========================================================= -->
-  <!-- IMAGE PREVIEW / MOBILE FALLBACK MODAL                     -->
-  <!-- ========================================================= -->
-  <div id="image-modal" class="hidden fixed inset-0 z-50 bg-ink-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-md rounded-3xl border border-cream-300 p-5 sm:p-6 shadow-xl space-y-4 max-h-[90vh] flex flex-col">
-      <div class="flex items-center justify-between">
-        <div>
-          <h3 class="text-base sm:text-lg font-bold text-ink-900">완성된 빙고판 이미지</h3>
-          <p id="image-modal-subtitle" class="text-[11px] text-ink-500 mt-0.5">책빙고.png</p>
-        </div>
-        <button id="close-image-modal-btn" type="button" class="p-1.5 rounded-xl text-ink-500 hover:bg-cream-100 hover:text-ink-900">
-          ✕
-        </button>
+  <!-- 이미지 저장 결과/미리보기 모달 -->
+  <div class="modal-backdrop hidden" id="imageModal">
+    <div class="modal-card" style="max-width: 520px;">
+      <div class="modal-header">
+        <h3>빙고판 이미지 저장</h3>
+        <button type="button" class="btn btn-ghost btn-sm" id="closeImageModalBtn">✕</button>
       </div>
-      <p class="text-xs text-ink-600 bg-cream-100 px-3.5 py-2.5 rounded-xl border border-cream-300 leading-relaxed">
-        자동 다운로드가 차단되는 환경(미리보기 창, iOS, 카카오톡/인스타 브라우저)에서는 아래 이미지를 <strong>길게 눌러 사진첩에 저장</strong>하거나 우클릭하여 저장할 수 있습니다.
+      <p id="imageModalDesc" style="margin:0; font-size:0.86rem; color:var(--text-secondary);">
+        고해상도 PNG 이미지가 생성되었습니다. 자동 다운로드가 되지 않으면 아래 이미지를 길게 눌러(PC는 우클릭) 저장해 주세요.
       </p>
-      <div class="overflow-auto rounded-xl border border-cream-300 bg-cream-50 p-2 flex justify-center">
-        <img id="generated-preview-img" alt="완성된 책 빙고 이미지" class="max-w-full h-auto rounded-lg shadow-2xs select-all" />
+      <div class="preview-img-wrap">
+        <img id="generatedPreviewImg" alt="완성된 책 빙고판" />
       </div>
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-        <a id="manual-download-link" href="#" download="책빙고.png"
-          class="flex items-center justify-center py-3 px-4 rounded-xl bg-ink-900 text-white text-xs sm:text-sm font-bold hover:bg-ink-800 transition">
-          파일로 다운로드
-        </a>
-        <button id="share-image-file-btn" type="button"
-          class="hidden items-center justify-center py-3 px-4 rounded-xl bg-cream-200 text-ink-900 text-xs sm:text-sm font-bold hover:bg-cream-300 transition">
-          이미지 바로 공유
-        </button>
+      <div style="display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-secondary btn-sm hidden" id="shareImageFileBtn">이미지 바로 공유</button>
+        <a id="manualDownloadLink" class="btn btn-primary btn-sm" download="책빙고.png">다시 다운로드</a>
+        <button type="button" class="btn btn-ghost btn-sm" id="doneImageModalBtn">닫기</button>
       </div>
     </div>
   </div>
 
-  <!-- ========================================================= -->
-  <!-- CONFIRMATION DIALOG (Replaces window.confirm)             -->
-  <!-- ========================================================= -->
-  <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-ink-900/40 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-sm rounded-2xl border border-cream-300 p-5 shadow-xl space-y-4">
-      <h3 id="confirm-title" class="text-base font-bold text-ink-900">확인</h3>
-      <p id="confirm-message" class="text-sm text-ink-600 leading-relaxed"></p>
-      <div class="flex items-center justify-end gap-2 pt-1">
-        <button id="confirm-cancel-btn" type="button" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-medium bg-cream-100 text-ink-800 hover:bg-cream-200 transition">
-          취소
-        </button>
-        <button id="confirm-ok-btn" type="button" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-ink-900 text-white hover:bg-ink-800 transition">
-          확인
-        </button>
-      </div>
-    </div>
-  </div>
+  <div class="toast" id="toast"></div>
 
-  <!-- Toast Notification -->
-  <div id="toast" class="pointer-events-none fixed bottom-6 left-1/2 -translate-x-1/2 z-50 opacity-0 transition-all duration-200 translate-y-2">
-    <div id="toast-message" class="px-4 py-2.5 rounded-full bg-ink-900 text-white text-xs sm:text-sm font-medium shadow-lg whitespace-nowrap">
-      알림 메시지
-    </div>
-  </div>
-
-  <!-- ========================================================= -->
-  <!-- APPLICATION JAVASCRIPT                                    -->
-  <!-- ========================================================= -->
   <script>
-    /**
-     * 1. Self-contained LZ-String URI Compression Module
-     * Compresses Korean book titles + board metadata cleanly into URL-safe strings
-     * so 25-cell and 100-cell boards share statelessly without any backend.
-     */
-    const LZString = (function () {
-      const f = String.fromCharCode;
-      const keyStrUriSafe = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+-$";
-      const baseReverseDic = {};
+    (function () {
+      'use strict';
 
-      function getBaseValue(alphabet, character) {
-        if (!baseReverseDic[alphabet]) {
-          baseReverseDic[alphabet] = {};
-          for (let i = 0; i < alphabet.length; i++) {
-            baseReverseDic[alphabet][alphabet.charAt(i)] = i;
+      /* =========================================================
+         1. LZ-String 압축 내장 (URL 공유용 Stateless 인코딩)
+      ========================================================= */
+      var LZ = (function () {
+        var keyStrUriSafe = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+-$';
+        var baseReverseDic = {};
+        function getBaseValue(alphabet, character) {
+          if (!baseReverseDic[alphabet]) {
+            baseReverseDic[alphabet] = {};
+            for (var i = 0; i < alphabet.length; i++) {
+              baseReverseDic[alphabet][alphabet.charAt(i)] = i;
+            }
           }
+          return baseReverseDic[alphabet][character];
         }
-        return baseReverseDic[alphabet][character];
-      }
+        function compressToEncodedURIComponent(input) {
+          if (input == null) return '';
+          return _compress(input, 6, function (a) { return keyStrUriSafe.charAt(a); });
+        }
+        function decompressFromEncodedURIComponent(input) {
+          if (input == null) return '';
+          if (input === '') return null;
+          input = input.replace(/ /g, '+');
+          return _decompress(input.length, 32, function (index) {
+            return getBaseValue(keyStrUriSafe, input.charAt(index));
+          });
+        }
+        function _compress(uncompressed, bitsPerChar, getCharFromInt) {
+          if (uncompressed == null) return '';
+          var i, value, context_dictionary = {}, context_dictionaryToCreate = {},
+            context_c = '', context_wc = '', context_w = '', context_enlargeIn = 2,
+            context_dictSize = 3, context_numBits = 2, context_data = [], context_data_val = 0, context_data_position = 0, ii;
 
-      function compressToEncodedURIComponent(input) {
-        if (input == null) return "";
-        return _compress(input, 6, function (a) {
-          return keyStrUriSafe.charAt(a);
-        });
-      }
-
-      function decompressFromEncodedURIComponent(input) {
-        if (input == null) return "";
-        if (input === "") return null;
-        input = input.replace(/ /g, "+");
-        return _decompress(input.length, 32, function (index) {
-          return getBaseValue(keyStrUriSafe, input.charAt(index));
-        });
-      }
-
-      function _compress(uncompressed, bitsPerChar, getCharFromInt) {
-        if (uncompressed == null) return "";
-        let i, value;
-        const context_dictionary = {};
-        const context_dictionaryToCreate = {};
-        let context_c = "";
-        let context_wc = "";
-        let context_w = "";
-        let context_enlargeIn = 2;
-        let context_dictSize = 3;
-        let context_numBits = 2;
-        const context_data = [];
-        let context_data_val = 0;
-        let context_data_position = 0;
-
-        for (let ii = 0; ii < uncompressed.length; ii += 1) {
-          context_c = uncompressed.charAt(ii);
-          if (!Object.prototype.hasOwnProperty.call(context_dictionary, context_c)) {
-            context_dictionary[context_c] = context_dictSize++;
-            context_dictionaryToCreate[context_c] = true;
+          for (ii = 0; ii < uncompressed.length; ii += 1) {
+            context_c = uncompressed.charAt(ii);
+            if (!Object.prototype.hasOwnProperty.call(context_dictionary, context_c)) {
+              context_dictionary[context_c] = context_dictSize++;
+              context_dictionaryToCreate[context_c] = true;
+            }
+            context_wc = context_w + context_c;
+            if (Object.prototype.hasOwnProperty.call(context_dictionary, context_wc)) {
+              context_w = context_wc;
+            } else {
+              if (Object.prototype.hasOwnProperty.call(context_dictionaryToCreate, context_w)) {
+                if (context_w.charCodeAt(0) < 256) {
+                  for (i = 0; i < context_numBits; i++) {
+                    context_data_val = (context_data_val << 1);
+                    if (context_data_position === bitsPerChar - 1) {
+                      context_data_position = 0;
+                      context_data.push(getCharFromInt(context_data_val));
+                      context_data_val = 0;
+                    } else { context_data_position++; }
+                  }
+                  value = context_w.charCodeAt(0);
+                  for (i = 0; i < 8; i++) {
+                    context_data_val = (context_data_val << 1) | (value & 1);
+                    if (context_data_position === bitsPerChar - 1) {
+                      context_data_position = 0;
+                      context_data.push(getCharFromInt(context_data_val));
+                      context_data_val = 0;
+                    } else { context_data_position++; }
+                    value = value >> 1;
+                  }
+                } else {
+                  value = 1;
+                  for (i = 0; i < context_numBits; i++) {
+                    context_data_val = (context_data_val << 1) | value;
+                    if (context_data_position === bitsPerChar - 1) {
+                      context_data_position = 0;
+                      context_data.push(getCharFromInt(context_data_val));
+                      context_data_val = 0;
+                    } else { context_data_position++; }
+                    value = 0;
+                  }
+                  value = context_w.charCodeAt(0);
+                  for (i = 0; i < 16; i++) {
+                    context_data_val = (context_data_val << 1) | (value & 1);
+                    if (context_data_position === bitsPerChar - 1) {
+                      context_data_position = 0;
+                      context_data.push(getCharFromInt(context_data_val));
+                      context_data_val = 0;
+                    } else { context_data_position++; }
+                    value = value >> 1;
+                  }
+                }
+                context_enlargeIn--;
+                if (context_enlargeIn === 0) {
+                  context_enlargeIn = Math.pow(2, context_numBits);
+                  context_numBits++;
+                }
+                delete context_dictionaryToCreate[context_w];
+              } else {
+                value = context_dictionary[context_w];
+                for (i = 0; i < context_numBits; i++) {
+                  context_data_val = (context_data_val << 1) | (value & 1);
+                  if (context_data_position === bitsPerChar - 1) {
+                    context_data_position = 0;
+                    context_data.push(getCharFromInt(context_data_val));
+                    context_data_val = 0;
+                  } else { context_data_position++; }
+                  value = value >> 1;
+                }
+              }
+              context_enlargeIn--;
+              if (context_enlargeIn === 0) {
+                context_enlargeIn = Math.pow(2, context_numBits);
+                context_numBits++;
+              }
+              context_dictionary[context_wc] = context_dictSize++;
+              context_w = String(context_c);
+            }
           }
-          context_wc = context_w + context_c;
-          if (Object.prototype.hasOwnProperty.call(context_dictionary, context_wc)) {
-            context_w = context_wc;
-          } else {
+          if (context_w !== '') {
             if (Object.prototype.hasOwnProperty.call(context_dictionaryToCreate, context_w)) {
               if (context_w.charCodeAt(0) < 256) {
                 for (i = 0; i < context_numBits; i++) {
@@ -756,9 +1203,7 @@
                     context_data_position = 0;
                     context_data.push(getCharFromInt(context_data_val));
                     context_data_val = 0;
-                  } else {
-                    context_data_position++;
-                  }
+                  } else { context_data_position++; }
                 }
                 value = context_w.charCodeAt(0);
                 for (i = 0; i < 8; i++) {
@@ -767,9 +1212,7 @@
                     context_data_position = 0;
                     context_data.push(getCharFromInt(context_data_val));
                     context_data_val = 0;
-                  } else {
-                    context_data_position++;
-                  }
+                  } else { context_data_position++; }
                   value = value >> 1;
                 }
               } else {
@@ -780,9 +1223,7 @@
                     context_data_position = 0;
                     context_data.push(getCharFromInt(context_data_val));
                     context_data_val = 0;
-                  } else {
-                    context_data_position++;
-                  }
+                  } else { context_data_position++; }
                   value = 0;
                 }
                 value = context_w.charCodeAt(0);
@@ -792,9 +1233,7 @@
                     context_data_position = 0;
                     context_data.push(getCharFromInt(context_data_val));
                     context_data_val = 0;
-                  } else {
-                    context_data_position++;
-                  }
+                  } else { context_data_position++; }
                   value = value >> 1;
                 }
               }
@@ -812,9 +1251,7 @@
                   context_data_position = 0;
                   context_data.push(getCharFromInt(context_data_val));
                   context_data_val = 0;
-                } else {
-                  context_data_position++;
-                }
+                } else { context_data_position++; }
                 value = value >> 1;
               }
             }
@@ -823,1210 +1260,1147 @@
               context_enlargeIn = Math.pow(2, context_numBits);
               context_numBits++;
             }
-            context_dictionary[context_wc] = context_dictSize++;
-            context_w = String(context_c);
           }
-        }
-
-        if (context_w !== "") {
-          if (Object.prototype.hasOwnProperty.call(context_dictionaryToCreate, context_w)) {
-            if (context_w.charCodeAt(0) < 256) {
-              for (i = 0; i < context_numBits; i++) {
-                context_data_val = (context_data_val << 1);
-                if (context_data_position === bitsPerChar - 1) {
-                  context_data_position = 0;
-                  context_data.push(getCharFromInt(context_data_val));
-                  context_data_val = 0;
-                } else {
-                  context_data_position++;
-                }
-              }
-              value = context_w.charCodeAt(0);
-              for (i = 0; i < 8; i++) {
-                context_data_val = (context_data_val << 1) | (value & 1);
-                if (context_data_position === bitsPerChar - 1) {
-                  context_data_position = 0;
-                  context_data.push(getCharFromInt(context_data_val));
-                  context_data_val = 0;
-                } else {
-                  context_data_position++;
-                }
-                value = value >> 1;
-              }
-            } else {
-              value = 1;
-              for (i = 0; i < context_numBits; i++) {
-                context_data_val = (context_data_val << 1) | value;
-                if (context_data_position === bitsPerChar - 1) {
-                  context_data_position = 0;
-                  context_data.push(getCharFromInt(context_data_val));
-                  context_data_val = 0;
-                } else {
-                  context_data_position++;
-                }
-                value = 0;
-              }
-              value = context_w.charCodeAt(0);
-              for (i = 0; i < 16; i++) {
-                context_data_val = (context_data_val << 1) | (value & 1);
-                if (context_data_position === bitsPerChar - 1) {
-                  context_data_position = 0;
-                  context_data.push(getCharFromInt(context_data_val));
-                  context_data_val = 0;
-                } else {
-                  context_data_position++;
-                }
-                value = value >> 1;
-              }
-            }
-            context_enlargeIn--;
-            if (context_enlargeIn === 0) {
-              context_enlargeIn = Math.pow(2, context_numBits);
-              context_numBits++;
-            }
-            delete context_dictionaryToCreate[context_w];
-          } else {
-            value = context_dictionary[context_w];
-            for (i = 0; i < context_numBits; i++) {
-              context_data_val = (context_data_val << 1) | (value & 1);
-              if (context_data_position === bitsPerChar - 1) {
-                context_data_position = 0;
-                context_data.push(getCharFromInt(context_data_val));
-                context_data_val = 0;
-              } else {
-                context_data_position++;
-              }
-              value = value >> 1;
-            }
+          value = 2;
+          for (i = 0; i < context_numBits; i++) {
+            context_data_val = (context_data_val << 1) | (value & 1);
+            if (context_data_position === bitsPerChar - 1) {
+              context_data_position = 0;
+              context_data.push(getCharFromInt(context_data_val));
+              context_data_val = 0;
+            } else { context_data_position++; }
+            value = value >> 1;
           }
-          context_enlargeIn--;
-          if (context_enlargeIn === 0) {
-            context_enlargeIn = Math.pow(2, context_numBits);
-            context_numBits++;
+          while (true) {
+            context_data_val = (context_data_val << 1);
+            if (context_data_position === bitsPerChar - 1) {
+              context_data.push(getCharFromInt(context_data_val));
+              break;
+            } else { context_data_position++; }
           }
+          return context_data.join('');
         }
+        function _decompress(length, resetValue, getNextValue) {
+          var dictionary = [], next, enlargeIn = 4, dictSize = 4, numBits = 3, entry = '',
+            result = [], i, w, bits, resb, maxpower, power, c,
+            data = { val: getNextValue(0), position: resetValue, index: 1 };
 
-        value = 2;
-        for (i = 0; i < context_numBits; i++) {
-          context_data_val = (context_data_val << 1) | (value & 1);
-          if (context_data_position === bitsPerChar - 1) {
-            context_data_position = 0;
-            context_data.push(getCharFromInt(context_data_val));
-            context_data_val = 0;
-          } else {
-            context_data_position++;
-          }
-          value = value >> 1;
-        }
-
-        while (true) {
-          context_data_val = (context_data_val << 1);
-          if (context_data_position === bitsPerChar - 1) {
-            context_data.push(getCharFromInt(context_data_val));
-            break;
-          } else {
-            context_data_position++;
-          }
-        }
-        return context_data.join("");
-      }
-
-      function _decompress(length, resetValue, getNextValue) {
-        const dictionary = [];
-        let enlargeIn = 4;
-        let dictSize = 4;
-        let numBits = 3;
-        let entry = "";
-        const result = [];
-        let i, w, bits, resb, maxpower, power, c;
-        const data = { val: getNextValue(0), position: resetValue, index: 1 };
-
-        for (i = 0; i < 3; i += 1) {
-          dictionary[i] = i;
-        }
-
-        bits = 0;
-        maxpower = Math.pow(2, 2);
-        power = 1;
-        while (power !== maxpower) {
-          resb = data.val & data.position;
-          data.position >>= 1;
-          if (data.position === 0) {
-            data.position = resetValue;
-            data.val = getNextValue(data.index++);
-          }
-          bits |= (resb > 0 ? 1 : 0) * power;
-          power <<= 1;
-        }
-
-        switch (bits) {
-          case 0:
-            bits = 0;
-            maxpower = Math.pow(2, 8);
-            power = 1;
-            while (power !== maxpower) {
-              resb = data.val & data.position;
-              data.position >>= 1;
-              if (data.position === 0) {
-                data.position = resetValue;
-                data.val = getNextValue(data.index++);
-              }
-              bits |= (resb > 0 ? 1 : 0) * power;
-              power <<= 1;
-            }
-            c = f(bits);
-            break;
-          case 1:
-            bits = 0;
-            maxpower = Math.pow(2, 16);
-            power = 1;
-            while (power !== maxpower) {
-              resb = data.val & data.position;
-              data.position >>= 1;
-              if (data.position === 0) {
-                data.position = resetValue;
-                data.val = getNextValue(data.index++);
-              }
-              bits |= (resb > 0 ? 1 : 0) * power;
-              power <<= 1;
-            }
-            c = f(bits);
-            break;
-          case 2:
-            return "";
-        }
-        dictionary[3] = c;
-        w = c;
-        result.push(c);
-        while (true) {
-          if (data.index > length) {
-            return "";
-          }
-          bits = 0;
-          maxpower = Math.pow(2, numBits);
-          power = 1;
+          for (i = 0; i < 3; i += 1) dictionary[i] = i;
+          bits = 0; maxpower = Math.pow(2, 2); power = 1;
           while (power !== maxpower) {
             resb = data.val & data.position;
             data.position >>= 1;
-            if (data.position === 0) {
-              data.position = resetValue;
-              data.val = getNextValue(data.index++);
-            }
+            if (data.position === 0) { data.position = resetValue; data.val = getNextValue(data.index++); }
             bits |= (resb > 0 ? 1 : 0) * power;
             power <<= 1;
           }
-
-          switch ((c = bits)) {
+          switch (next = bits) {
             case 0:
-              bits = 0;
-              maxpower = Math.pow(2, 8);
-              power = 1;
+              bits = 0; maxpower = Math.pow(2, 8); power = 1;
               while (power !== maxpower) {
                 resb = data.val & data.position;
                 data.position >>= 1;
-                if (data.position === 0) {
-                  data.position = resetValue;
-                  data.val = getNextValue(data.index++);
-                }
+                if (data.position === 0) { data.position = resetValue; data.val = getNextValue(data.index++); }
                 bits |= (resb > 0 ? 1 : 0) * power;
                 power <<= 1;
               }
-              dictionary[dictSize++] = f(bits);
-              c = dictSize - 1;
-              enlargeIn--;
+              c = String.fromCharCode(bits);
               break;
             case 1:
-              bits = 0;
-              maxpower = Math.pow(2, 16);
-              power = 1;
+              bits = 0; maxpower = Math.pow(2, 16); power = 1;
               while (power !== maxpower) {
                 resb = data.val & data.position;
                 data.position >>= 1;
-                if (data.position === 0) {
-                  data.position = resetValue;
-                  data.val = getNextValue(data.index++);
-                }
+                if (data.position === 0) { data.position = resetValue; data.val = getNextValue(data.index++); }
                 bits |= (resb > 0 ? 1 : 0) * power;
                 power <<= 1;
               }
-              dictionary[dictSize++] = f(bits);
-              c = dictSize - 1;
-              enlargeIn--;
+              c = String.fromCharCode(bits);
               break;
             case 2:
-              return result.join("");
+              return '';
           }
-
-          if (enlargeIn === 0) {
-            enlargeIn = Math.pow(2, numBits);
-            numBits++;
-          }
-
-          if (dictionary[c]) {
-            entry = dictionary[c];
-          } else {
-            if (c === dictSize) {
-              entry = w + w.charAt(0);
+          dictionary[3] = c; w = c; result.push(c);
+          while (true) {
+            if (data.index > length) return '';
+            bits = 0; maxpower = Math.pow(2, numBits); power = 1;
+            while (power !== maxpower) {
+              resb = data.val & data.position;
+              data.position >>= 1;
+              if (data.position === 0) { data.position = resetValue; data.val = getNextValue(data.index++); }
+              bits |= (resb > 0 ? 1 : 0) * power;
+              power <<= 1;
+            }
+            switch (c = bits) {
+              case 0:
+                bits = 0; maxpower = Math.pow(2, 8); power = 1;
+                while (power !== maxpower) {
+                  resb = data.val & data.position;
+                  data.position >>= 1;
+                  if (data.position === 0) { data.position = resetValue; data.val = getNextValue(data.index++); }
+                  bits |= (resb > 0 ? 1 : 0) * power;
+                  power <<= 1;
+                }
+                dictionary[dictSize++] = String.fromCharCode(bits);
+                c = dictSize - 1;
+                enlargeIn--;
+                break;
+              case 1:
+                bits = 0; maxpower = Math.pow(2, 16); power = 1;
+                while (power !== maxpower) {
+                  resb = data.val & data.position;
+                  data.position >>= 1;
+                  if (data.position === 0) { data.position = resetValue; data.val = getNextValue(data.index++); }
+                  bits |= (resb > 0 ? 1 : 0) * power;
+                  power <<= 1;
+                }
+                dictionary[dictSize++] = String.fromCharCode(bits);
+                c = dictSize - 1;
+                enlargeIn--;
+                break;
+              case 2:
+                return result.join('');
+            }
+            if (enlargeIn === 0) { enlargeIn = Math.pow(2, numBits); numBits++; }
+            if (dictionary[c]) {
+              entry = dictionary[c];
             } else {
-              return null;
+              if (c === dictSize) { entry = w + w.charAt(0); }
+              else { return null; }
+            }
+            result.push(entry);
+            dictionary[dictSize++] = w + entry.charAt(0);
+            enlargeIn--;
+            w = entry;
+            if (enlargeIn === 0) { enlargeIn = Math.pow(2, numBits); numBits++; }
+          }
+        }
+        return {
+          compress: compressToEncodedURIComponent,
+          decompress: decompressFromEncodedURIComponent
+        };
+      })();
+
+      /* =========================================================
+         2. 예시 도서 데이터 및 상태 관리
+      ========================================================= */
+      var SAMPLE_BOOKS = [
+        '이방인', '데미안', '1984', '동물농장', '어린 왕자',
+        '노인과 바다', '위대한 개츠비', '호밀밭의 파수꾼', '변신', '죄와 벌',
+        '카라마조프 가의 형제들', '안나 카레니나', '참을 수 없는 존재의 가벼움', '백년의 고독', '연금술사',
+        '모모', '나미야 잡화점의 기적', '용의자 X의 헌신', '설국', '인간 실격',
+        '노르웨이의 숲', '해변의 카프카', '1Q84', '상실의 시대', '기사단장 죽이기',
+        '채식주의자', '소년이 온다', '작별하지 않는다', '흰', '희랍어 시간',
+        '아몬드', '불편한 편의점', '달러구트 꿈 백화점', '지구 끝의 온실', '우리가 빛의 속도로 갈 수 없다면',
+        '물고기는 존재하지 않는다', '사피엔스', '총, 균, 쇠', '코스모스', '이기적 유전자',
+        '정의란 무엇인가', '피로사회', '미움받을 용기', '아침에는 죽음을 생각하는 것이 좋다', '죽음의 수용소에서',
+        '자유론', '군주론', '국가', '니코마코스 윤리학', '명상록',
+        '파우스트', '신곡', '오디세이아', '일리아스', '돈키호테',
+        '레 미제라블', '몽테크리스토 백작', '오만과 편견', '제인 에어', '폭풍의 언덕',
+        '프랑켄슈타인', '드라큘라', '지킬 박사와 하이드 씨', '셜록 홈즈의 모험', '그리고 아무도 없었다',
+        '오리엔트 특급 살인', '앵무새 죽이기', '분노의 포도', '에덴의 동쪽', '슬픔이여 안녕',
+        '브람스를 좋아하세요', '자기만의 방', '댈러웨이 부인', '등대로', '율리시스',
+        '페스트', '시지프 신화', '결혼·여름', '구토', '말',
+        '차라투스트라는 이렇게 말했다', '선악의 저편', '꿈의 해석', '슬픈 열대', '감시와 처벌',
+        '모비 딕', '주홍 글씨', '월든', '수레바퀴 아래서', '유리알 유희',
+        '싯다르타', '황야의 이리', '토지', '태백산맥', '광장',
+        '난장이가 쏘아올린 작은 공', '우리들의 일그러진 영웅', '칼의 노래', '남한산성', '아버지의 해방일지'
+      ];
+
+      var state = {
+        view: 'select', // 'select' | 'editor' | 'board'
+        size: 5,        // 5 or 10
+        title: '나의 책 빙고',
+        books: [],
+        checked: [],
+        isShared: false,
+        boardHash: ''
+      };
+
+      var lastGeneratedBlob = null;
+      var lastGeneratedFilename = '책빙고.png';
+      var lastObjectUrl = null;
+
+      /* =========================================================
+         3. 유틸리티 함수
+      ========================================================= */
+      function showToast(msg) {
+        var el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(el._timer);
+        el._timer = setTimeout(function () {
+          el.classList.remove('show');
+        }, 2600);
+      }
+
+      function computeBoardHash(size, books) {
+        var raw = size + '|' + books.join('||');
+        var h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+        for (var i = 0; i < raw.length; i++) {
+          var ch = raw.charCodeAt(i);
+          h1 = Math.imul(h1 ^ ch, 2654435761);
+          h2 = Math.imul(h2 ^ ch, 1597334677);
+        }
+        h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+        h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+        return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
+      }
+
+      function getStorageKey(hash) {
+        return 'book_bingo_checks_' + hash;
+      }
+
+      function loadChecks(hash, total) {
+        try {
+          var saved = localStorage.getItem(getStorageKey(hash));
+          if (saved) {
+            var arr = JSON.parse(saved);
+            if (Array.isArray(arr) && arr.length === total) {
+              return arr.map(Boolean);
             }
           }
-          result.push(entry);
-          dictionary[dictSize++] = w + entry.charAt(0);
-          enlargeIn--;
-          w = entry;
-          if (enlargeIn === 0) {
-            enlargeIn = Math.pow(2, numBits);
-            numBits++;
+        } catch (e) {}
+        return new Array(total).fill(false);
+      }
+
+      function saveChecks(hash, checkedArr) {
+        try {
+          localStorage.setItem(getStorageKey(hash), JSON.stringify(checkedArr));
+        } catch (e) {}
+      }
+
+      function encodeBoardPayload(size, title, books) {
+        var payload = JSON.stringify({
+          v: 1,
+          s: size,
+          t: title || '나의 책 빙고',
+          b: books
+        });
+        return LZ.compress(payload);
+      }
+
+      function decodeBoardPayload(encoded) {
+        try {
+          var jsonStr = LZ.decompress(encoded);
+          if (!jsonStr) return null;
+          var obj = JSON.parse(jsonStr);
+          if (!obj || (obj.s !== 5 && obj.s !== 10) || !Array.isArray(obj.b)) return null;
+          var total = obj.s * obj.s;
+          if (obj.b.length !== total) return null;
+          return {
+            size: obj.s,
+            title: typeof obj.t === 'string' && obj.t.trim() ? obj.t.trim() : '나의 책 빙고',
+            books: obj.b.map(function (x) { return String(x || '').trim(); })
+          };
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function buildShareUrl() {
+        var encoded = encodeBoardPayload(state.size, state.title, state.books);
+        var url = new URL(window.location.href);
+        url.search = '';
+        url.hash = '';
+        url.searchParams.set('b', encoded);
+        return url.toString();
+      }
+
+      function getCellFontSize(text, size, isPreview) {
+        var len = (text || '').trim().length;
+        if (size === 5) {
+          if (isPreview) {
+            if (len <= 4) return '0.78rem';
+            if (len <= 8) return '0.7rem';
+            if (len <= 14) return '0.62rem';
+            return '0.56rem';
+          }
+          if (len <= 4) return 'clamp(0.84rem, 2.3vw, 1.05rem)';
+          if (len <= 8) return 'clamp(0.76rem, 2vw, 0.94rem)';
+          if (len <= 14) return 'clamp(0.68rem, 1.7vw, 0.82rem)';
+          if (len <= 22) return 'clamp(0.6rem, 1.45vw, 0.74rem)';
+          return 'clamp(0.54rem, 1.3vw, 0.66rem)';
+        } else {
+          if (isPreview) {
+            if (len <= 3) return '0.54rem';
+            if (len <= 7) return '0.46rem';
+            return '0.4rem';
+          }
+          if (len <= 3) return 'clamp(0.58rem, 1.45vw, 0.76rem)';
+          if (len <= 6) return 'clamp(0.52rem, 1.25vw, 0.68rem)';
+          if (len <= 11) return 'clamp(0.46rem, 1.05vw, 0.6rem)';
+          return 'clamp(0.41rem, 0.92vw, 0.53rem)';
+        }
+      }
+
+      function getCompletedLines(size, checked) {
+        var lines = [];
+        var r, c, ok;
+
+        // 가로줄
+        for (r = 0; r < size; r++) {
+          ok = true;
+          for (c = 0; c < size; c++) {
+            if (!checked[r * size + c]) { ok = false; break; }
+          }
+          if (ok) {
+            lines.push({
+              type: 'row',
+              index: r,
+              x1: 0.25 / size,
+              y1: (r + 0.5) / size,
+              x2: 1 - (0.25 / size),
+              y2: (r + 0.5) / size
+            });
+          }
+        }
+
+        // 세로줄
+        for (c = 0; c < size; c++) {
+          ok = true;
+          for (r = 0; r < size; r++) {
+            if (!checked[r * size + c]) { ok = false; break; }
+          }
+          if (ok) {
+            lines.push({
+              type: 'col',
+              index: c,
+              x1: (c + 0.5) / size,
+              y1: 0.25 / size,
+              x2: (c + 0.5) / size,
+              y2: 1 - (0.25 / size)
+            });
+          }
+        }
+
+        // 대각선 (좌상 -> 우하)
+        ok = true;
+        for (r = 0; r < size; r++) {
+          if (!checked[r * size + r]) { ok = false; break; }
+        }
+        if (ok) {
+          var pad = 0.28 / size;
+          lines.push({ type: 'diag1', x1: pad, y1: pad, x2: 1 - pad, y2: 1 - pad });
+        }
+
+        // 대각선 (우상 -> 좌하)
+        ok = true;
+        for (r = 0; r < size; r++) {
+          if (!checked[r * size + (size - 1 - r)]) { ok = false; break; }
+        }
+        if (ok) {
+          var pad2 = 0.28 / size;
+          lines.push({ type: 'diag2', x1: 1 - pad2, y1: pad2, x2: pad2, y2: 1 - pad2 });
+        }
+
+        return lines;
+      }
+
+      function getTodayFormatted() {
+        var d = new Date();
+        var yyyy = d.getFullYear();
+        var mm = String(d.getMonth() + 1).padStart(2, '0');
+        var dd = String(d.getDate()).padStart(2, '0');
+        return yyyy + '-' + mm + '-' + dd;
+      }
+
+      /* =========================================================
+         4. 화면 전환 및 렌더링
+      ========================================================= */
+      function setView(viewName) {
+        state.view = viewName;
+        document.getElementById('viewSelect').classList.toggle('hidden', viewName !== 'select');
+        document.getElementById('viewEditor').classList.toggle('hidden', viewName !== 'editor');
+        document.getElementById('viewBoard').classList.toggle('hidden', viewName !== 'board');
+
+        var headerRight = document.getElementById('headerRightActions');
+        headerRight.innerHTML = '';
+        if (viewName !== 'select') {
+          var newBtn = document.createElement('button');
+          newBtn.type = 'button';
+          newBtn.className = 'btn btn-ghost btn-sm';
+          newBtn.textContent = '새 빙고판';
+          newBtn.addEventListener('click', function () {
+            if (window.location.search) {
+              var clean = new URL(window.location.href);
+              clean.search = '';
+              window.history.replaceState({}, '', clean.toString());
+            }
+            state.isShared = false;
+            setView('select');
+          });
+          headerRight.appendChild(newBtn);
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function initSizeSelectView() {
+        var mini10 = document.getElementById('miniGrid10Icon');
+        if (mini10 && mini10.children.length === 0) {
+          for (var i = 0; i < 100; i++) {
+            var cell = document.createElement('i');
+            var r = Math.floor(i / 10);
+            var c = i % 10;
+            if (r === c || r + c === 9) cell.className = 'on';
+            mini10.appendChild(cell);
           }
         }
       }
 
-      return {
-        compressToEncodedURIComponent,
-        decompressFromEncodedURIComponent
-      };
-    })();
+      function startEditor(size, keepExisting) {
+        state.size = size;
+        var total = size * size;
+        if (!keepExisting || state.books.length !== total) {
+          state.books = new Array(total).fill('');
+          state.title = '나의 책 빙고';
+        }
+        state.isShared = false;
 
-    /**
-     * 2. Application State & Deterministic Board Identification
-     */
-    const state = {
-      view: 'select', // 'select' | 'input' | 'board'
-      size: 5,        // 5 (25 cells) or 10 (100 cells)
-      title: '나의 책 빙고',
-      books: [],      // Array of strings (length 25 or 100)
-      checked: [],    // Array of booleans (length 25 or 100)
-      isShared: false // True when opened via ?b=... shared link (read-only structure)
-    };
+        document.getElementById('editorHeading').textContent = (size === 5 ? '25빙고' : '100빙고') + ' 책 제목 입력';
+        document.getElementById('previewSizeLabel').textContent = size + '×' + size;
+        document.getElementById('editorBoardTitleInput').value = state.title;
+        document.getElementById('bulkTextarea').value = '';
 
-    // FNV-1a 32-bit hash to uniquely key visitor's personal check state in localStorage
-    function computeBoardHash(size, title, books) {
-      const canonical = JSON.stringify({ s: size, t: title.trim(), b: books.map(b => b.trim()) });
-      let hash = 0x811c9dc5;
-      for (let i = 0; i < canonical.length; i++) {
-        hash ^= canonical.charCodeAt(i);
-        hash = Math.imul(hash, 0x01000193);
+        renderEditorSlots();
+        renderEditorPreview();
+        updateEditorCounter();
+        setView('editor');
       }
-      return (hash >>> 0).toString(36);
-    }
 
-    function getChecksStorageKey() {
-      const hash = computeBoardHash(state.size, state.title, state.books);
-      return `book_bingo_checks_v1_${hash}`;
-    }
+      function renderEditorSlots() {
+        var listEl = document.getElementById('slotList');
+        listEl.innerHTML = '';
+        var total = state.size * state.size;
 
-    function loadPersonalChecks() {
-      const total = state.size * state.size;
-      try {
-        const raw = localStorage.getItem(getChecksStorageKey());
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed) && parsed.length === total) {
-            state.checked = parsed.map(Boolean);
+        for (var i = 0; i < total; i++) {
+          (function (idx) {
+            var row = document.createElement('div');
+            row.className = 'slot-item';
+
+            var num = document.createElement('span');
+            num.className = 'slot-num';
+            num.textContent = String(idx + 1);
+
+            var input = document.createElement('input');
+            input.type = 'text';
+            input.className = 'slot-input';
+            input.placeholder = (idx + 1) + '번째 책 제목';
+            input.value = state.books[idx] || '';
+            input.maxLength = 60;
+
+            input.addEventListener('input', function (e) {
+              state.books[idx] = e.target.value;
+              updatePreviewCell(idx);
+              updateEditorCounter();
+            });
+
+            var clearBtn = document.createElement('button');
+            clearBtn.type = 'button';
+            clearBtn.className = 'slot-clear';
+            clearBtn.title = '제목 지우기';
+            clearBtn.textContent = '×';
+            clearBtn.addEventListener('click', function () {
+              state.books[idx] = '';
+              input.value = '';
+              updatePreviewCell(idx);
+              updateEditorCounter();
+              input.focus();
+            });
+
+            row.appendChild(num);
+            row.appendChild(input);
+            row.appendChild(clearBtn);
+            listEl.appendChild(row);
+          })(i);
+        }
+      }
+
+      function renderEditorPreview() {
+        var grid = document.getElementById('previewGrid');
+        grid.className = 'bingo-grid ' + (state.size === 5 ? 'g5' : 'g10');
+        grid.innerHTML = '';
+        var total = state.size * state.size;
+
+        for (var i = 0; i < total; i++) {
+          var cell = document.createElement('div');
+          cell.className = 'bingo-cell readonly';
+          cell.dataset.index = i;
+
+          var span = document.createElement('span');
+          var val = (state.books[i] || '').trim();
+          if (val) {
+            span.className = 'cell-text';
+            span.textContent = val;
+            span.style.fontSize = getCellFontSize(val, state.size, true);
+          } else {
+            span.className = 'cell-placeholder';
+            span.textContent = String(i + 1);
+          }
+          cell.appendChild(span);
+          grid.appendChild(cell);
+        }
+      }
+
+      function updatePreviewCell(idx) {
+        var grid = document.getElementById('previewGrid');
+        var cell = grid.children[idx];
+        if (!cell) return;
+        var span = cell.firstElementChild;
+        var val = (state.books[idx] || '').trim();
+        if (val) {
+          span.className = 'cell-text';
+          span.textContent = val;
+          span.style.fontSize = getCellFontSize(val, state.size, true);
+        } else {
+          span.className = 'cell-placeholder';
+          span.textContent = String(idx + 1);
+          span.style.fontSize = '';
+        }
+      }
+
+      function updateEditorCounter() {
+        var total = state.size * state.size;
+        var filled = state.books.filter(function (b) { return (b || '').trim().length > 0; }).length;
+        var counterEl = document.getElementById('titleCounter');
+        var btn = document.getElementById('completeBoardBtn');
+
+        counterEl.textContent = filled + ' / ' + total;
+        counterEl.classList.toggle('complete', filled === total);
+        btn.disabled = filled < total;
+      }
+
+      function parseLinesFromTextarea() {
+        var raw = document.getElementById('bulkTextarea').value;
+        return raw
+          .split(/\r?\n/)
+          .map(function (line) { return line.trim(); })
+          .filter(function (line) { return line.length > 0; });
+      }
+
+      function applyBulkTitles(replaceAll) {
+        var lines = parseLinesFromTextarea();
+        if (lines.length === 0) {
+          showToast('붙여넣은 책 제목이 없습니다.');
+          return;
+        }
+        var total = state.size * state.size;
+        var lineIdx = 0;
+
+        if (replaceAll) {
+          for (var i = 0; i < total; i++) {
+            state.books[i] = lineIdx < lines.length ? lines[lineIdx++] : '';
+          }
+        } else {
+          for (var j = 0; j < total && lineIdx < lines.length; j++) {
+            if (!(state.books[j] || '').trim()) {
+              state.books[j] = lines[lineIdx++];
+            }
+          }
+        }
+
+        renderEditorSlots();
+        renderEditorPreview();
+        updateEditorCounter();
+        showToast(lineIdx + '개의 책 제목을 반영했습니다.');
+      }
+
+      function completeAndOpenBoard() {
+        var total = state.size * state.size;
+        var cleaned = state.books.map(function (b) { return (b || '').trim(); });
+        if (cleaned.filter(Boolean).length < total) {
+          showToast('모든 칸의 책 제목을 입력해 주세요.');
+          return;
+        }
+        state.books = cleaned;
+        var titleVal = document.getElementById('editorBoardTitleInput').value.trim();
+        state.title = titleVal || '나의 책 빙고';
+        state.isShared = false;
+        state.boardHash = computeBoardHash(state.size, state.books);
+        state.checked = loadChecks(state.boardHash, total);
+
+        // URL 업데이트 (새로고침해도 유지되도록)
+        var shareUrl = buildShareUrl();
+        window.history.replaceState({}, '', shareUrl);
+
+        renderPlayBoard();
+        setView('board');
+      }
+
+      /* =========================================================
+         5. 완성된 빙고판 렌더링 및 체크 인터랙션
+      ========================================================= */
+      function renderPlayBoard() {
+        var is10 = state.size === 10;
+        var total = state.size * state.size;
+
+        document.getElementById('boardSheet').classList.toggle('size-10', is10);
+        document.getElementById('playToolbar').classList.toggle('size-10', is10);
+        document.getElementById('actionBar').classList.toggle('size-10', is10);
+        document.getElementById('sharedNotice').classList.toggle('size-10', is10);
+
+        document.getElementById('sharedNotice').classList.toggle('hidden', !state.isShared);
+        document.getElementById('editBooksBtn').classList.toggle('hidden', state.isShared);
+
+        // 제목 렌더링 (공유받은 링크면 잠금, 본인이 만든 판이면 수정 가능)
+        var titleContainer = document.getElementById('boardTitleContainer');
+        titleContainer.innerHTML = '';
+        if (state.isShared) {
+          var h1 = document.createElement('h1');
+          h1.className = 'board-title-display serif';
+          h1.textContent = state.title;
+          titleContainer.appendChild(h1);
+        } else {
+          var wrap = document.createElement('div');
+          wrap.className = 'board-title-edit-wrap';
+          var titleInput = document.createElement('input');
+          titleInput.type = 'text';
+          titleInput.className = 'board-title-input';
+          titleInput.value = state.title;
+          titleInput.maxLength = 40;
+          titleInput.title = '클릭하여 빙고판 제목 수정';
+          titleInput.addEventListener('input', function (e) {
+            state.title = e.target.value.trim() || '나의 책 빙고';
+            var shareUrl = buildShareUrl();
+            window.history.replaceState({}, '', shareUrl);
+          });
+          wrap.appendChild(titleInput);
+          titleContainer.appendChild(wrap);
+        }
+
+        document.getElementById('boardMetaSize').textContent = state.size + '×' + state.size + ' BOOK BINGO';
+        document.getElementById('totalCountText').textContent = String(total);
+
+        var grid = document.getElementById('playGrid');
+        grid.className = 'bingo-grid ' + (state.size === 5 ? 'g5' : 'g10');
+        grid.innerHTML = '';
+
+        for (var i = 0; i < total; i++) {
+          (function (idx) {
+            var cell = document.createElement('div');
+            cell.className = 'bingo-cell' + (state.checked[idx] ? ' checked' : '');
+            cell.dataset.index = idx;
+
+            var textSpan = document.createElement('span');
+            textSpan.className = 'cell-text';
+            textSpan.textContent = state.books[idx];
+            textSpan.style.fontSize = getCellFontSize(state.books[idx], state.size, false);
+
+            var svgNS = 'http://www.w3.org/2000/svg';
+            var oSvg = document.createElementNS(svgNS, 'svg');
+            oSvg.setAttribute('viewBox', '0 0 100 100');
+            oSvg.setAttribute('class', 'cell-o-mark');
+            var circle = document.createElementNS(svgNS, 'circle');
+            circle.setAttribute('cx', '50');
+            circle.setAttribute('cy', '50');
+            circle.setAttribute('r', '39');
+            circle.setAttribute('fill', 'none');
+            circle.setAttribute('stroke', 'rgba(56, 189, 248, 0.45)');
+            circle.setAttribute('stroke-width', state.size === 5 ? '11' : '13');
+            oSvg.appendChild(circle);
+
+            cell.appendChild(textSpan);
+            cell.appendChild(oSvg);
+
+            cell.addEventListener('click', function () {
+              state.checked[idx] = !state.checked[idx];
+              cell.classList.toggle('checked', state.checked[idx]);
+              saveChecks(state.boardHash, state.checked);
+              updateBingoStatusAndLines();
+            });
+
+            grid.appendChild(cell);
+          })(i);
+        }
+
+        updateBingoStatusAndLines();
+      }
+
+      function updateBingoStatusAndLines() {
+        var total = state.size * state.size;
+        var checkedCount = state.checked.filter(Boolean).length;
+        var lines = getCompletedLines(state.size, state.checked);
+
+        document.getElementById('checkedCountText').textContent = String(checkedCount);
+        document.getElementById('bingoLineCountText').textContent = String(lines.length);
+        document.getElementById('boardMetaProgress').textContent = checkedCount + '/' + total + ' 완료' + (lines.length > 0 ? ' · ' + lines.length + '빙고' : '');
+
+        var svg = document.getElementById('bingoLinesSvg');
+        var svgNS = 'http://www.w3.org/2000/svg';
+        svg.innerHTML = '';
+
+        var strokeW = state.size === 5 ? 6 : 4;
+        lines.forEach(function (ln) {
+          var lineEl = document.createElementNS(svgNS, 'line');
+          lineEl.setAttribute('x1', (ln.x1 * 1000).toFixed(1));
+          lineEl.setAttribute('y1', (ln.y1 * 1000).toFixed(1));
+          lineEl.setAttribute('x2', (ln.x2 * 1000).toFixed(1));
+          lineEl.setAttribute('y2', (ln.y2 * 1000).toFixed(1));
+          lineEl.setAttribute('stroke', '#E11D48');
+          lineEl.setAttribute('stroke-width', String(strokeW));
+          lineEl.setAttribute('stroke-linecap', 'round');
+          lineEl.setAttribute('opacity', '0.88');
+          svg.appendChild(lineEl);
+        });
+      }
+
+      /* =========================================================
+         6. 고해상도 PNG 이미지 렌더링 & 다중 폴백 저장
+      ========================================================= */
+      function waitForFontsSafe(timeoutMs) {
+        if (!document.fonts || !document.fonts.ready) {
+          return Promise.resolve();
+        }
+        return Promise.race([
+          document.fonts.ready,
+          new Promise(function (resolve) { setTimeout(resolve, timeoutMs || 700); })
+        ]);
+      }
+
+      function wrapCanvasText(ctx, text, maxWidth, maxLines) {
+        var clean = String(text || '').trim();
+        if (!clean) return [''];
+        var chars = Array.from(clean);
+        var lines = [];
+        var current = '';
+
+        for (var i = 0; i < chars.length; i++) {
+          var ch = chars[i];
+          var test = current + ch;
+          if (ctx.measureText(test).width > maxWidth && current.length > 0) {
+            lines.push(current);
+            current = ch;
+            if (lines.length === maxLines) {
+              break;
+            }
+          } else {
+            current = test;
+          }
+        }
+        if (lines.length < maxLines && current) {
+          lines.push(current);
+        }
+        // 마지막 줄이 넘치면 말줄임표 처리
+        if (lines.length === maxLines) {
+          var last = lines[maxLines - 1];
+          while (ctx.measureText(last).width > maxWidth && last.length > 1) {
+            last = last.slice(0, -1);
+          }
+          lines[maxLines - 1] = last;
+        }
+        return lines;
+      }
+
+      function renderBoardToCanvas() {
+        var size = state.size;
+        var is10 = size === 10;
+        var W = is10 ? 2400 : 1600;
+        var H = is10 ? 2760 : 1920;
+
+        var canvas = document.createElement('canvas');
+        canvas.width = W;
+        canvas.height = H;
+        var ctx = canvas.getContext('2d');
+
+        // 1. 따뜻한 크림색 배경
+        ctx.fillStyle = '#FAF7F2';
+        ctx.fillRect(0, 0, W, H);
+
+        // 2. 흰색 시트 카드 영역
+        var marginX = is10 ? 90 : 80;
+        var marginY = is10 ? 90 : 80;
+        var sheetW = W - marginX * 2;
+        var sheetH = H - marginY * 2;
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(marginX, marginY, sheetW, sheetH);
+        ctx.strokeStyle = '#E5DFD5';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(marginX, marginY, sheetW, sheetH);
+
+        // 3. 상단 빙고판 제목 & 진행률
+        var boardSizePx = sheetW - (is10 ? 120 : 120);
+        var boardLeft = marginX + (sheetW - boardSizePx) / 2;
+        var headerCenterY = marginY + (is10 ? 135 : 125);
+
+        ctx.fillStyle = '#1F1D1A';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        var titleFontSize = is10 ? 74 : 62;
+        ctx.font = '700 ' + titleFontSize + 'px "Gowun Batang", "Pretendard", "Malgun Gothic", serif';
+        ctx.fillText(state.title || '나의 책 빙고', W / 2, headerCenterY);
+
+        var total = size * size;
+        var checkedCount = state.checked.filter(Boolean).length;
+        var lines = getCompletedLines(size, state.checked);
+        var subText = size + '×' + size + ' BOOK BINGO  ·  ' + checkedCount + '/' + total + ' 완료' + (lines.length > 0 ? '  ·  ' + lines.length + '빙고' : '');
+
+        ctx.fillStyle = '#686259';
+        ctx.font = '500 ' + (is10 ? 34 : 28) + 'px "Pretendard", "Malgun Gothic", sans-serif';
+        ctx.fillText(subText, W / 2, headerCenterY + (is10 ? 76 : 64));
+
+        // 4. 빙고 격자 영역
+        var boardTop = marginY + sheetH - boardSizePx - (is10 ? 75 : 70);
+        var cellSize = boardSizePx / size;
+
+        // 각 칸 배경 및 하늘색 O, 책 제목 그리기
+        for (var r = 0; r < size; r++) {
+          for (var c = 0; c < size; c++) {
+            var idx = r * size + c;
+            var cx = boardLeft + c * cellSize;
+            var cy = boardTop + r * cellSize;
+            var centerX = cx + cellSize / 2;
+            var centerY = cy + cellSize / 2;
+
+            // 4-1. 체크된 경우 반투명 하늘색 O 먼저 그리기 (책 제목이 잘 보이도록)
+            if (state.checked[idx]) {
+              ctx.save();
+              ctx.beginPath();
+              ctx.arc(centerX, centerY, cellSize * 0.37, 0, Math.PI * 2);
+              ctx.strokeStyle = 'rgba(56, 189, 248, 0.44)';
+              ctx.lineWidth = is10 ? cellSize * 0.13 : cellSize * 0.11;
+              ctx.stroke();
+              ctx.restore();
+            }
+
+            // 4-2. 책 제목 텍스트
+            var bookTitle = state.books[idx] || '';
+            var len = bookTitle.length;
+            var fontSize;
+            if (!is10) {
+              if (len <= 4) fontSize = 36;
+              else if (len <= 8) fontSize = 31;
+              else if (len <= 14) fontSize = 26;
+              else if (len <= 22) fontSize = 22;
+              else fontSize = 19;
+            } else {
+              if (len <= 3) fontSize = 30;
+              else if (len <= 6) fontSize = 25;
+              else if (len <= 11) fontSize = 21;
+              else fontSize = 18;
+            }
+
+            ctx.fillStyle = '#1F1D1A';
+            ctx.font = '600 ' + fontSize + 'px "Pretendard", "Malgun Gothic", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+
+            var maxTextW = cellSize * 0.84;
+            var maxLines = is10 ? 3 : 4;
+            var wrapped = wrapCanvasText(ctx, bookTitle, maxTextW, maxLines);
+            var lineHeight = fontSize * 1.24;
+            var totalTextH = wrapped.length * lineHeight;
+            var startY = centerY - totalTextH / 2 + lineHeight / 2;
+
+            for (var li = 0; li < wrapped.length; li++) {
+              ctx.fillText(wrapped[li], centerX, startY + li * lineHeight);
+            }
+          }
+        }
+
+        // 5. 선명한 검정 격자선
+        ctx.strokeStyle = '#1F1D1A';
+        ctx.lineWidth = is10 ? 2.5 : 3;
+        for (var i = 1; i < size; i++) {
+          var pos = boardLeft + i * cellSize;
+          ctx.beginPath();
+          ctx.moveTo(pos, boardTop);
+          ctx.lineTo(pos, boardTop + boardSizePx);
+          ctx.stroke();
+
+          var posY = boardTop + i * cellSize;
+          ctx.beginPath();
+          ctx.moveTo(boardLeft, posY);
+          ctx.lineTo(boardLeft + boardSizePx, posY);
+          ctx.stroke();
+        }
+
+        // 외곽 테두리
+        ctx.lineWidth = is10 ? 5 : 6;
+        ctx.strokeRect(boardLeft, boardTop, boardSizePx, boardSizePx);
+
+        // 6. 완성된 빙고 줄 얇은 빨간펜 선
+        if (lines.length > 0) {
+          ctx.save();
+          ctx.strokeStyle = '#E11D48';
+          ctx.lineWidth = is10 ? 8 : 10;
+          ctx.lineCap = 'round';
+          ctx.globalAlpha = 0.88;
+
+          lines.forEach(function (ln) {
+            ctx.beginPath();
+            ctx.moveTo(boardLeft + ln.x1 * boardSizePx, boardTop + ln.y1 * boardSizePx);
+            ctx.lineTo(boardLeft + ln.x2 * boardSizePx, boardTop + ln.y2 * boardSizePx);
+            ctx.stroke();
+          });
+          ctx.restore();
+        }
+
+        return canvas;
+      }
+
+      function handleSaveImage() {
+        var btn = document.getElementById('downloadImgBtn');
+        btn.disabled = true;
+        showToast('고해상도 빙고판 이미지를 생성하고 있습니다...');
+
+        waitForFontsSafe(700).then(function () {
+          try {
+            var canvas = renderBoardToCanvas();
+            var filename = '책빙고_' + getTodayFormatted() + '.png';
+            lastGeneratedFilename = filename;
+
+            var finishWithData = function (blob, dataUrl) {
+              lastGeneratedBlob = blob || null;
+              if (lastObjectUrl) {
+                try { URL.revokeObjectURL(lastObjectUrl); } catch (e) {}
+                lastObjectUrl = null;
+              }
+              var hrefUrl = dataUrl;
+              if (blob) {
+                lastObjectUrl = URL.createObjectURL(blob);
+                hrefUrl = lastObjectUrl;
+              }
+
+              // 1) 자동 다운로드 트리거
+              var a = document.createElement('a');
+              a.href = hrefUrl;
+              a.download = filename;
+              a.style.display = 'none';
+              document.body.appendChild(a);
+              a.click();
+              document.body.removeChild(a);
+
+              // 2) 미리보기 모달에도 동일 이미지 표시 (모바일/인앱 브라우저 폴백)
+              var imgEl = document.getElementById('generatedPreviewImg');
+              var manualLink = document.getElementById('manualDownloadLink');
+              var shareFileBtn = document.getElementById('shareImageFileBtn');
+
+              imgEl.src = hrefUrl;
+              manualLink.href = hrefUrl;
+              manualLink.download = filename;
+
+              var canShareFile = false;
+              if (blob && navigator.canShare && typeof File !== 'undefined') {
+                try {
+                  var testFile = new File([blob], filename, { type: 'image/png' });
+                  canShareFile = navigator.canShare({ files: [testFile] });
+                } catch (e) {
+                  canShareFile = false;
+                }
+              }
+              shareFileBtn.classList.toggle('hidden', !canShareFile);
+              document.getElementById('imageModal').classList.remove('hidden');
+              btn.disabled = false;
+            };
+
+            if (canvas.toBlob) {
+              canvas.toBlob(function (blob) {
+                if (blob) {
+                  finishWithData(blob, null);
+                } else {
+                  finishWithData(null, canvas.toDataURL('image/png'));
+                }
+              }, 'image/png');
+            } else {
+              finishWithData(null, canvas.toDataURL('image/png'));
+            }
+          } catch (err) {
+            btn.disabled = false;
+            showToast('이미지 생성 중 오류가 발생했습니다.');
+          }
+        });
+      }
+
+      /* =========================================================
+         7. 이벤트 바인딩 및 초기 라우팅
+      ========================================================= */
+      function bindEvents() {
+        // 첫 화면 25빙고 / 100빙고 선택
+        document.getElementById('selectSize5Btn').addEventListener('click', function () {
+          startEditor(5, false);
+        });
+        document.getElementById('selectSize10Btn').addEventListener('click', function () {
+          startEditor(10, false);
+        });
+
+        // 에디터 화면 이벤트
+        document.getElementById('editorBoardTitleInput').addEventListener('input', function (e) {
+          state.title = e.target.value;
+        });
+
+        document.getElementById('applyBulkBtn').addEventListener('click', function () {
+          applyBulkTitles(false);
+        });
+
+        document.getElementById('replaceBulkBtn').addEventListener('click', function () {
+          applyBulkTitles(true);
+        });
+
+        document.getElementById('fillSampleBtn').addEventListener('click', function () {
+          var total = state.size * state.size;
+          for (var i = 0; i < total; i++) {
+            state.books[i] = SAMPLE_BOOKS[i % SAMPLE_BOOKS.length];
+          }
+          renderEditorSlots();
+          renderEditorPreview();
+          updateEditorCounter();
+          showToast('추천 도서 예시 ' + total + '권을 채웠습니다.');
+        });
+
+        document.getElementById('clearAllSlotsBtn').addEventListener('click', function () {
+          var total = state.size * state.size;
+          state.books = new Array(total).fill('');
+          renderEditorSlots();
+          renderEditorPreview();
+          updateEditorCounter();
+          showToast('모든 칸을 비웠습니다.');
+        });
+
+        document.getElementById('completeBoardBtn').addEventListener('click', completeAndOpenBoard);
+
+        // 빙고판 플레이 화면 이벤트
+        document.getElementById('editBooksBtn').addEventListener('click', function () {
+          startEditor(state.size, true);
+        });
+
+        document.getElementById('createMyOwnBtn').addEventListener('click', function () {
+          var clean = new URL(window.location.href);
+          clean.search = '';
+          window.history.replaceState({}, '', clean.toString());
+          state.isShared = false;
+          setView('select');
+        });
+
+        document.getElementById('resetChecksBtn').addEventListener('click', function () {
+          var total = state.size * state.size;
+          state.checked = new Array(total).fill(false);
+          saveChecks(state.boardHash, state.checked);
+          var cells = document.getElementById('playGrid').children;
+          for (var i = 0; i < cells.length; i++) {
+            cells[i].classList.remove('checked');
+          }
+          updateBingoStatusAndLines();
+          showToast('체크 표시를 초기화했습니다.');
+        });
+
+        // 공유 모달
+        document.getElementById('shareBoardBtn').addEventListener('click', function () {
+          var url = buildShareUrl();
+          window.history.replaceState({}, '', url);
+          var input = document.getElementById('shareUrlInput');
+          input.value = url;
+
+          var nativeBtn = document.getElementById('nativeShareBtn');
+          nativeBtn.classList.toggle('hidden', !navigator.share);
+          document.getElementById('shareModal').classList.remove('hidden');
+        });
+
+        document.getElementById('copyUrlBtn').addEventListener('click', function () {
+          var input = document.getElementById('shareUrlInput');
+          input.select();
+          input.setSelectionRange(0, 99999);
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(input.value).then(function () {
+              showToast('공유 링크가 복사되었습니다!');
+            }).catch(function () {
+              document.execCommand('copy');
+              showToast('공유 링크가 복사되었습니다!');
+            });
+          } else {
+            document.execCommand('copy');
+            showToast('공유 링크가 복사되었습니다!');
+          }
+        });
+
+        document.getElementById('nativeShareBtn').addEventListener('click', function () {
+          var url = document.getElementById('shareUrlInput').value;
+          if (navigator.share) {
+            navigator.share({
+              title: state.title + ' - 책 빙고',
+              text: '함께 책 빙고에 참여해 보세요!',
+              url: url
+            }).catch(function () {});
+          }
+        });
+
+        function closeShareModal() {
+          document.getElementById('shareModal').classList.add('hidden');
+        }
+        document.getElementById('closeShareModalBtn').addEventListener('click', closeShareModal);
+        document.getElementById('doneShareModalBtn').addEventListener('click', closeShareModal);
+        document.getElementById('shareModal').addEventListener('click', function (e) {
+          if (e.target === this) closeShareModal();
+        });
+
+        // 이미지 저장 & 미리보기 모달
+        document.getElementById('downloadImgBtn').addEventListener('click', handleSaveImage);
+
+        document.getElementById('shareImageFileBtn').addEventListener('click', function () {
+          if (!lastGeneratedBlob || !navigator.share) return;
+          try {
+            var file = new File([lastGeneratedBlob], lastGeneratedFilename, { type: 'image/png' });
+            navigator.share({
+              files: [file],
+              title: state.title
+            }).catch(function () {});
+          } catch (e) {}
+        });
+
+        function closeImageModal() {
+          document.getElementById('imageModal').classList.add('hidden');
+        }
+        document.getElementById('closeImageModalBtn').addEventListener('click', closeImageModal);
+        document.getElementById('doneImageModalBtn').addEventListener('click', closeImageModal);
+        document.getElementById('imageModal').addEventListener('click', function (e) {
+          if (e.target === this) closeImageModal();
+        });
+
+        // 로고 클릭 시 홈으로
+        document.getElementById('brandHomeBtn').addEventListener('click', function (e) {
+          e.preventDefault();
+          if (window.location.search) {
+            var clean = new URL(window.location.href);
+            clean.search = '';
+            window.history.replaceState({}, '', clean.toString());
+          }
+          state.isShared = false;
+          setView('select');
+        });
+      }
+
+      function bootstrap() {
+        initSizeSelectView();
+        bindEvents();
+
+        // URL에 공유된 빙고판 파라미터(?b=...)가 있는지 확인
+        var params = new URLSearchParams(window.location.search);
+        var encoded = params.get('b');
+        if (encoded) {
+          var decoded = decodeBoardPayload(encoded);
+          if (decoded) {
+            state.size = decoded.size;
+            state.title = decoded.title;
+            state.books = decoded.books;
+            state.isShared = true;
+            state.boardHash = computeBoardHash(state.size, state.books);
+            state.checked = loadChecks(state.boardHash, state.size * state.size);
+
+            renderPlayBoard();
+            setView('board');
             return;
           }
         }
-      } catch (e) {
-        console.warn('Failed to read localStorage checks:', e);
-      }
-      state.checked = new Array(total).fill(false);
-    }
 
-    function savePersonalChecks() {
-      try {
-        localStorage.setItem(getChecksStorageKey(), JSON.stringify(state.checked));
-      } catch (e) {
-        console.warn('Failed to save localStorage checks:', e);
-      }
-    }
-
-    // Encode board state into compact URL query string (?b=...)
-    function buildShareableUrl() {
-      const payload = [
-        state.size,
-        state.title.trim() || '나의 책 빙고',
-        ...state.books.map(b => b.trim())
-      ].join('\n');
-      const compressed = LZString.compressToEncodedURIComponent(payload);
-      const url = new URL(window.location.origin + window.location.pathname);
-      url.searchParams.set('b', compressed);
-      return url.toString();
-    }
-
-    // Decode board state from ?b=... parameter
-    function parseSharedUrl() {
-      try {
-        const params = new URLSearchParams(window.location.search);
-        const compressed = params.get('b');
-        if (!compressed) return false;
-
-        const decompressed = LZString.decompressFromEncodedURIComponent(compressed);
-        if (!decompressed) return false;
-
-        const lines = decompressed.split('\n');
-        const size = parseInt(lines[0], 10);
-        if (size !== 5 && size !== 10) return false;
-
-        const total = size * size;
-        if (lines.length < total + 2) return false;
-
-        const title = lines[1] || '나의 책 빙고';
-        const books = lines.slice(2, 2 + total);
-
-        state.size = size;
-        state.title = title;
-        state.books = books;
-        state.isShared = true;
-        loadPersonalChecks();
-        return true;
-      } catch (err) {
-        console.error('Invalid shared link data:', err);
-        return false;
-      }
-    }
-
-    /**
-     * 3. UI Helpers (Toast & Custom Confirm Dialog)
-     */
-    let toastTimer = null;
-    function showToast(msg) {
-      const toast = document.getElementById('toast');
-      const toastMsg = document.getElementById('toast-message');
-      toastMsg.textContent = msg;
-      toast.classList.remove('opacity-0', 'translate-y-2');
-      toast.classList.add('opacity-100', 'translate-y-0');
-
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        toast.classList.add('opacity-0', 'translate-y-2');
-        toast.classList.remove('opacity-100', 'translate-y-0');
-      }, 2500);
-    }
-
-    function showConfirm(title, message) {
-      return new Promise((resolve) => {
-        const modal = document.getElementById('confirm-modal');
-        document.getElementById('confirm-title').textContent = title;
-        document.getElementById('confirm-message').textContent = message;
-        modal.classList.remove('hidden');
-
-        const okBtn = document.getElementById('confirm-ok-btn');
-        const cancelBtn = document.getElementById('confirm-cancel-btn');
-
-        const cleanup = (result) => {
-          modal.classList.add('hidden');
-          okBtn.removeEventListener('click', onOk);
-          cancelBtn.removeEventListener('click', onCancel);
-          resolve(result);
-        };
-
-        const onOk = () => cleanup(true);
-        const onCancel = () => cleanup(false);
-
-        okBtn.addEventListener('click', onOk);
-        cancelBtn.addEventListener('click', onCancel);
-      });
-    }
-
-    /**
-     * 4. View Navigation & Creator Flow
-     */
-    function switchView(viewName) {
-      state.view = viewName;
-      document.getElementById('view-select').classList.toggle('hidden', viewName !== 'select');
-      document.getElementById('view-input').classList.toggle('hidden', viewName !== 'input');
-      document.getElementById('view-board').classList.toggle('hidden', viewName !== 'board');
-
-      const navNewBtn = document.getElementById('nav-new-btn');
-      navNewBtn.classList.toggle('hidden', viewName === 'select');
-
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function startNewBingo(size) {
-      // Clear ?b= query param if navigating from a shared board
-      if (window.location.search) {
-        window.history.replaceState({}, '', window.location.pathname);
+        setView('select');
       }
 
-      state.size = size;
-      state.title = '나의 책 빙고';
-      state.books = new Array(size * size).fill('');
-      state.checked = new Array(size * size).fill(false);
-      state.isShared = false;
-
-      document.getElementById('input-board-title').value = state.title;
-      document.getElementById('bulk-paste-textarea').value = '';
-      document.getElementById('input-mode-badge').textContent = `${size * size} 빙고 (${size}×${size})`;
-
-      renderInputCells();
-      updateInputProgress();
-      setInputTab('edit');
-      switchView('input');
-    }
-
-    /**
-     * 5. Book Title Input Screen Logic
-     */
-    function renderInputCells() {
-      const container = document.getElementById('cell-inputs-grid');
-      const total = state.size * state.size;
-      container.innerHTML = '';
-
-      for (let i = 0; i < total; i++) {
-        const row = Math.floor(i / state.size) + 1;
-        const col = (i % state.size) + 1;
-
-        const wrap = document.createElement('div');
-        wrap.className = 'flex items-center gap-2 bg-cream-50 border border-cream-300 focus-within:border-ink-900 focus-within:bg-white rounded-xl px-3 py-2 transition';
-
-        const numLabel = document.createElement('span');
-        numLabel.className = 'text-[11px] font-bold tabular-nums text-ink-500 w-7 shrink-0 select-none';
-        numLabel.textContent = String(i + 1).padStart(state.size === 10 ? 3 : 2, '0');
-        numLabel.title = `${row}행 ${col}열`;
-
-        const input = document.createElement('input');
-        input.type = 'text';
-        input.maxLength = 60;
-        input.value = state.books[i] || '';
-        input.placeholder = `책 제목 입력`;
-        input.dataset.index = i;
-        input.className = 'w-full bg-transparent text-sm text-ink-900 placeholder:text-ink-500/50 focus:outline-none';
-
-        const clearBtn = document.createElement('button');
-        clearBtn.type = 'button';
-        clearBtn.textContent = '×';
-        clearBtn.title = '제목 지우기';
-        clearBtn.className = `text-ink-500 hover:text-rose-600 text-base leading-none px-1 ${state.books[i] ? '' : 'opacity-0 pointer-events-none'}`;
-
-        input.addEventListener('input', (e) => {
-          const idx = Number(e.target.dataset.index);
-          state.books[idx] = e.target.value;
-          clearBtn.classList.toggle('opacity-0', !e.target.value.trim());
-          clearBtn.classList.toggle('pointer-events-none', !e.target.value.trim());
-          updateInputProgress();
-        });
-
-        clearBtn.addEventListener('click', () => {
-          state.books[i] = '';
-          input.value = '';
-          clearBtn.classList.add('opacity-0', 'pointer-events-none');
-          input.focus();
-          updateInputProgress();
-        });
-
-        wrap.appendChild(numLabel);
-        wrap.appendChild(input);
-        wrap.appendChild(clearBtn);
-        container.appendChild(wrap);
-      }
-    }
-
-    function updateInputProgress() {
-      const total = state.size * state.size;
-      const filled = state.books.filter(b => b && b.trim().length > 0).length;
-      const remaining = total - filled;
-      const pct = Math.round((filled / total) * 100);
-
-      document.getElementById('input-counter').textContent = `${filled} / ${total}`;
-      document.getElementById('input-progress-bar').style.width = `${pct}%`;
-      document.getElementById('remaining-count').textContent = `${remaining}칸`;
-
-      const completeBtn = document.getElementById('complete-board-btn');
-      completeBtn.disabled = filled < total;
-
-      // Update live preview if currently open
-      if (!document.getElementById('panel-live-preview').classList.contains('hidden')) {
-        renderLivePreviewBoard();
-      }
-    }
-
-    function parseBulkLines(rawText) {
-      return rawText
-        .split(/\r?\n/)
-        .map(line => line.trim())
-        .filter(line => line.length > 0);
-    }
-
-    function applyBulkLines(mode = 'empty') {
-      const textarea = document.getElementById('bulk-paste-textarea');
-      const lines = parseBulkLines(textarea.value);
-      if (lines.length === 0) {
-        showToast('붙여넣을 책 제목을 먼저 입력해주세요.');
-        return;
-      }
-
-      const total = state.size * state.size;
-      let appliedCount = 0;
-
-      if (mode === 'replace') {
-        for (let i = 0; i < total; i++) {
-          state.books[i] = lines[i] || '';
-          if (lines[i]) appliedCount++;
-        }
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bootstrap);
       } else {
-        let lineCursor = 0;
-        for (let i = 0; i < total && lineCursor < lines.length; i++) {
-          if (!state.books[i] || state.books[i].trim() === '') {
-            state.books[i] = lines[lineCursor++];
-            appliedCount++;
-          }
-        }
+        bootstrap();
       }
-
-      renderInputCells();
-      updateInputProgress();
-      showToast(`${appliedCount}권의 책 제목이 반영되었습니다.`);
-    }
-
-    function setInputTab(tab) {
-      const isEdit = tab === 'edit';
-      const editBtn = document.getElementById('tab-edit-list');
-      const prevBtn = document.getElementById('tab-live-preview');
-
-      editBtn.className = isEdit
-        ? 'px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-ink-900 text-white transition'
-        : 'px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-white text-ink-600 border border-cream-300 hover:text-ink-900 transition';
-
-      prevBtn.className = !isEdit
-        ? 'px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-ink-900 text-white transition'
-        : 'px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-white text-ink-600 border border-cream-300 hover:text-ink-900 transition';
-
-      document.getElementById('panel-edit-list').classList.toggle('hidden', !isEdit);
-      document.getElementById('panel-live-preview').classList.toggle('hidden', isEdit);
-
-      if (!isEdit) {
-        renderLivePreviewBoard();
-      }
-    }
-
-    function renderLivePreviewBoard() {
-      const titleVal = document.getElementById('input-board-title').value.trim() || '나의 책 빙고';
-      document.getElementById('preview-board-title').textContent = titleVal;
-      const wrapper = document.getElementById('preview-board-wrapper');
-      renderBingoBoardDOM(wrapper, {
-        size: state.size,
-        books: state.books,
-        checked: new Array(state.size * state.size).fill(false),
-        interactive: false
-      });
-    }
-
-    /**
-     * 6. Dynamic Font Sizing & Bingo Line Detection
-     */
-    function getResponsiveCellFontClass(size, text) {
-      const len = (text || '').trim().length;
-      if (size === 5) {
-        if (len <= 6) return 'text-xs sm:text-base';
-        if (len <= 12) return 'text-[11px] sm:text-sm';
-        if (len <= 20) return 'text-[10px] sm:text-xs';
-        return 'text-[9px] sm:text-[11px]';
-      } else {
-        // 10x10 dense grid
-        if (len <= 5) return 'text-[8px] sm:text-[11px]';
-        if (len <= 10) return 'text-[7px] sm:text-[10px]';
-        if (len <= 18) return 'text-[6.5px] sm:text-[9px]';
-        return 'text-[6px] sm:text-[8px]';
-      }
-    }
-
-    // Detects all completed horizontal, vertical, and main diagonal lines
-    function detectCompletedLines(size, checked) {
-      const lines = [];
-
-      // 1. Horizontal rows
-      for (let r = 0; r < size; r++) {
-        let complete = true;
-        for (let c = 0; c < size; c++) {
-          if (!checked[r * size + c]) {
-            complete = false;
-            break;
-          }
-        }
-        if (complete) {
-          lines.push({ type: 'row', index: r });
-        }
-      }
-
-      // 2. Vertical columns
-      for (let c = 0; c < size; c++) {
-        let complete = true;
-        for (let r = 0; r < size; r++) {
-          if (!checked[r * size + c]) {
-            complete = false;
-            break;
-          }
-        }
-        if (complete) {
-          lines.push({ type: 'col', index: c });
-        }
-      }
-
-      // 3. Main diagonal (top-left to bottom-right)
-      let diag1 = true;
-      for (let i = 0; i < size; i++) {
-        if (!checked[i * size + i]) {
-          diag1 = false;
-          break;
-        }
-      }
-      if (diag1) {
-        lines.push({ type: 'diag1' });
-      }
-
-      // 4. Anti-diagonal (top-right to bottom-left)
-      let diag2 = true;
-      for (let i = 0; i < size; i++) {
-        if (!checked[i * size + (size - 1 - i)]) {
-          diag2 = false;
-          break;
-        }
-      }
-      if (diag2) {
-        lines.push({ type: 'diag2' });
-      }
-
-      return lines;
-    }
-
-    // Computes normalized SVG coordinates (0..1000) for continuous red pen strokes
-    function getLineCoordinates(size, line) {
-      const cellSpan = 1000 / size;
-      const edgePad = cellSpan * 0.14; // Pen extends naturally near the outer edge of the first/last cell
-
-      if (line.type === 'row') {
-        const y = (line.index + 0.5) * cellSpan;
-        return { x1: edgePad, y1: y, x2: 1000 - edgePad, y2: y };
-      }
-      if (line.type === 'col') {
-        const x = (line.index + 0.5) * cellSpan;
-        return { x1: x, y1: edgePad, x2: x, y2: 1000 - edgePad };
-      }
-      if (line.type === 'diag1') {
-        return { x1: edgePad, y1: edgePad, x2: 1000 - edgePad, y2: 1000 - edgePad };
-      }
-      // diag2
-      return { x1: 1000 - edgePad, y1: edgePad, x2: edgePad, y2: 1000 - edgePad };
-    }
-
-    /**
-     * 7. Bingo Board DOM Renderer
-     */
-    function renderBingoBoardDOM(container, { size, books, checked, interactive }) {
-      container.innerHTML = '';
-
-      const boardBox = document.createElement('div');
-      boardBox.className = 'bingo-grid-container shadow-xs';
-
-      const grid = document.createElement('div');
-      grid.className = 'bingo-grid';
-      grid.dataset.size = String(size);
-      grid.style.gridTemplateColumns = `repeat(${size}, minmax(0, 1fr))`;
-      grid.style.gridTemplateRows = `repeat(${size}, minmax(0, 1fr))`;
-
-      const total = size * size;
-      const cellPadClass = size === 5 ? 'p-1.5 sm:p-2.5' : 'p-0.5 sm:p-1';
-      const strokeWidth = size === 5 ? 9.5 : 10.5;
-
-      for (let i = 0; i < total; i++) {
-        const cell = document.createElement('div');
-        cell.className = `bingo-cell ${cellPadClass} ${interactive ? 'interactive' : ''}`;
-        cell.dataset.index = String(i);
-
-        const titleText = (books[i] || '').trim();
-        const span = document.createElement('span');
-        span.className = `cell-text ${getResponsiveCellFontClass(size, titleText)} ${titleText ? '' : 'text-ink-500/35'}`;
-        span.textContent = titleText || `${i + 1}`;
-        cell.appendChild(span);
-
-        // Translucent Sky-Blue O Mark when checked
-        if (checked[i]) {
-          const markWrap = document.createElement('div');
-          markWrap.className = 'sky-o-overlay';
-          markWrap.innerHTML = `
-            <svg viewBox="0 0 100 100" class="w-[78%] h-[78%] overflow-visible">
-              <circle cx="50" cy="50" r="38" fill="none"
-                stroke="#38BDF8" stroke-opacity="0.58"
-                stroke-width="${strokeWidth}" stroke-linecap="round" />
-            </svg>
-          `;
-          cell.appendChild(markWrap);
-        }
-
-        if (interactive) {
-          cell.addEventListener('click', () => {
-            state.checked[i] = !state.checked[i];
-            savePersonalChecks();
-            refreshActiveBoard();
-          });
-        }
-
-        grid.appendChild(cell);
-      }
-
-      boardBox.appendChild(grid);
-
-      // Continuous Thin Red Pen Lines for Completed Bingos
-      const completedLines = detectCompletedLines(size, checked);
-      if (completedLines.length > 0) {
-        const svgNS = 'http://www.w3.org/2000/svg';
-        const svg = document.createElementNS(svgNS, 'svg');
-        svg.setAttribute('viewBox', '0 0 1000 1000');
-        svg.setAttribute('preserveAspectRatio', 'none');
-        svg.setAttribute('class', 'red-pen-overlay');
-
-        const penStrokeWidth = size === 5 ? 6.5 : 4.5;
-
-        completedLines.forEach((line) => {
-          const coords = getLineCoordinates(size, line);
-          const pathLine = document.createElementNS(svgNS, 'line');
-          pathLine.setAttribute('x1', coords.x1);
-          pathLine.setAttribute('y1', coords.y1);
-          pathLine.setAttribute('x2', coords.x2);
-          pathLine.setAttribute('y2', coords.y2);
-          pathLine.setAttribute('stroke', '#E11D48');
-          pathLine.setAttribute('stroke-opacity', '0.88');
-          pathLine.setAttribute('stroke-width', penStrokeWidth);
-          pathLine.setAttribute('stroke-linecap', 'round');
-          pathLine.setAttribute('class', 'red-pen-line');
-          svg.appendChild(pathLine);
-        });
-
-        boardBox.appendChild(svg);
-      }
-
-      container.appendChild(boardBox);
-    }
-
-    function refreshActiveBoard() {
-      const total = state.size * state.size;
-      const checkedCount = state.checked.filter(Boolean).length;
-      const lines = detectCompletedLines(state.size, state.checked);
-
-      document.getElementById('board-title-heading').textContent = state.title;
-      document.getElementById('checked-count-text').textContent = `${checkedCount} / ${total} 읽음`;
-      document.getElementById('bingo-line-text').textContent = `${lines.length} 빙고`;
-
-      // Highlight bingo badge when >= 1 bingo
-      const bingoBadge = document.getElementById('bingo-line-badge');
-      if (lines.length > 0) {
-        bingoBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-50 border border-rose-200 text-xs font-bold text-rose-700';
-      } else {
-        bingoBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cream-100 border border-cream-300 text-xs font-semibold text-ink-700';
-      }
-
-      // Toggle Creator vs Shared Mode Controls
-      document.getElementById('shared-mode-banner').classList.toggle('hidden', !state.isShared);
-      document.getElementById('edit-title-btn').classList.toggle('hidden', state.isShared);
-      document.getElementById('edit-books-btn').classList.toggle('hidden', state.isShared);
-
-      const wrapper = document.getElementById('active-board-wrapper');
-      renderBingoBoardDOM(wrapper, {
-        size: state.size,
-        books: state.books,
-        checked: state.checked,
-        interactive: true
-      });
-    }
-
-    /**
-     * 8. High-Resolution Canvas PNG Export
-     * Renders a pure, ultra-crisp 2400px-scale canvas directly from board state
-     * with zero UI clutter, exact borders, wrapped titles, sky-blue O marks, and red pen lines.
-     */
-    function wrapTextLines(ctx, text, maxWidth, maxLines) {
-      const clean = (text || '').trim();
-      if (!clean) return [''];
-
-      // Split primarily by spaces, fallback to character wrapping for long unbroken Korean words
-      const words = clean.split(/\s+/);
-      const lines = [];
-      let currentLine = '';
-
-      for (let w = 0; w < words.length; w++) {
-        const word = words[w];
-        const testLine = currentLine ? `${currentLine} ${word}` : word;
-        if (ctx.measureText(testLine).width <= maxWidth) {
-          currentLine = testLine;
-        } else {
-          if (currentLine) {
-            lines.push(currentLine);
-            currentLine = '';
-          }
-          // If a single word is wider than maxWidth, break by character
-          if (ctx.measureText(word).width > maxWidth) {
-            let chunk = '';
-            for (const char of word) {
-              if (ctx.measureText(chunk + char).width <= maxWidth) {
-                chunk += char;
-              } else {
-                if (chunk) lines.push(chunk);
-                chunk = char;
-              }
-            }
-            currentLine = chunk;
-          } else {
-            currentLine = word;
-          }
-        }
-      }
-      if (currentLine) lines.push(currentLine);
-
-      if (lines.length > maxLines) {
-        const clipped = lines.slice(0, maxLines);
-        let last = clipped[maxLines - 1];
-        while (last.length > 1 && ctx.measureText(last + '…').width > maxWidth) {
-          last = last.slice(0, -1);
-        }
-        clipped[maxLines - 1] = last + '…';
-        return clipped;
-      }
-
-      return lines;
-    }
-
-    // Wait safely for web fonts with an 800ms timeout so canvas never hangs
-    function waitForFontsSafe(timeoutMs = 800) {
-      if (!document.fonts || !document.fonts.ready) {
-        return Promise.resolve();
-      }
-      return Promise.race([
-        document.fonts.ready.catch(() => {}),
-        new Promise((resolve) => setTimeout(resolve, timeoutMs))
-      ]);
-    }
-
-    // Build ultra-high-resolution Canvas (1600x1920 for 25-bingo, 2400x2760 for 100-bingo)
-    function renderHighResBingoCanvas() {
-      const size = state.size;
-      const total = size * size;
-
-      // Exact requested dimensions: 25-bingo -> 1600x1920, 100-bingo -> 2400x2760
-      const canvasWidth = size === 5 ? 1600 : 2400;
-      const canvasHeight = size === 5 ? 1920 : 2760;
-      const sideMargin = size === 5 ? 110 : 140;
-      const topHeaderHeight = size === 5 ? 210 : 240;
-      const boardPx = canvasWidth - sideMargin * 2; // 1380px (5x5) or 2120px (10x10)
-      const bottomFooterHeight = canvasHeight - topHeaderHeight - boardPx;
-
-      const canvas = document.createElement('canvas');
-      canvas.width = canvasWidth;
-      canvas.height = canvasHeight;
-      const ctx = canvas.getContext('2d');
-
-      if (!ctx) {
-        throw new Error('Canvas 2D 컨텍스트를 생성할 수 없습니다.');
-      }
-
-      // 1. Warm Cream Paper Background (#FAF7F2)
-      ctx.fillStyle = '#FAF7F2';
-      ctx.fillRect(0, 0, canvasWidth, canvasHeight);
-
-      // Subtle editorial outer frame using standard strokeRect (compatible with all browsers)
-      const frameInset = size === 5 ? 32 : 44;
-      ctx.strokeStyle = '#E7E2D8';
-      ctx.lineWidth = size === 5 ? 3 : 4;
-      ctx.strokeRect(frameInset, frameInset, canvasWidth - frameInset * 2, canvasHeight - frameInset * 2);
-
-      // 2. Board Title Header
-      ctx.fillStyle = '#18181B';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-
-      let titleFontSize = size === 5 ? 58 : 74;
-      ctx.font = `700 ${titleFontSize}px Pretendard, "Noto Sans KR", -apple-system, BlinkMacSystemFont, sans-serif`;
-      while (ctx.measureText(state.title).width > boardPx && titleFontSize > 32) {
-        titleFontSize -= 2;
-        ctx.font = `700 ${titleFontSize}px Pretendard, "Noto Sans KR", -apple-system, BlinkMacSystemFont, sans-serif`;
-      }
-      ctx.fillText(state.title, canvasWidth / 2, topHeaderHeight * 0.56);
-
-      // 3. Pure White Bingo Grid (#FFFFFF)
-      const gridX = sideMargin;
-      const gridY = topHeaderHeight;
-      ctx.fillStyle = '#FFFFFF';
-      ctx.fillRect(gridX, gridY, boardPx, boardPx);
-
-      const cellSize = boardPx / size;
-      const cellPad = size === 5 ? 20 : 12;
-      const maxTextWidth = cellSize - cellPad * 2;
-
-      // 4. Draw Book Titles & Translucent Sky-Blue O Marks
-      for (let i = 0; i < total; i++) {
-        const r = Math.floor(i / size);
-        const c = i % size;
-        const cx = gridX + c * cellSize;
-        const cy = gridY + r * cellSize;
-
-        const bookTitle = (state.books[i] || '').trim();
-        const len = bookTitle.length;
-
-        let fontSize;
-        if (size === 5) {
-          if (len <= 6) fontSize = 31;
-          else if (len <= 12) fontSize = 26;
-          else if (len <= 20) fontSize = 22;
-          else fontSize = 19;
-        } else {
-          if (len <= 5) fontSize = 26;
-          else if (len <= 10) fontSize = 22;
-          else if (len <= 18) fontSize = 18;
-          else fontSize = 15;
-        }
-
-        const maxLines = size === 5 ? 4 : 3;
-        ctx.font = `500 ${fontSize}px Pretendard, "Noto Sans KR", -apple-system, BlinkMacSystemFont, sans-serif`;
-        const wrappedLines = wrapTextLines(ctx, bookTitle, maxTextWidth, maxLines);
-        const lineHeight = fontSize * 1.28;
-        const totalTextHeight = wrappedLines.length * lineHeight;
-        const startY = cy + (cellSize - totalTextHeight) / 2 + lineHeight / 2;
-
-        ctx.fillStyle = '#18181B';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-
-        wrappedLines.forEach((lineStr, idx) => {
-          ctx.fillText(lineStr, cx + cellSize / 2, startY + idx * lineHeight);
-        });
-
-        // Translucent Sky-Blue O Mark: rgba(56, 189, 248, 0.42)
-        if (state.checked[i]) {
-          ctx.save();
-          ctx.beginPath();
-          ctx.arc(cx + cellSize / 2, cy + cellSize / 2, cellSize * 0.36, 0, Math.PI * 2);
-          ctx.strokeStyle = 'rgba(56, 189, 248, 0.42)';
-          ctx.lineWidth = size === 5 ? 20 : 14;
-          ctx.lineCap = 'round';
-          ctx.stroke();
-          ctx.restore();
-        }
-      }
-
-      // 5. Crisp Black Grid Lines (#1A1A1A)
-      ctx.strokeStyle = '#1A1A1A';
-      ctx.lineWidth = size === 5 ? 3 : 2.5;
-      for (let i = 1; i < size; i++) {
-        const vx = gridX + i * cellSize;
-        ctx.beginPath();
-        ctx.moveTo(vx, gridY);
-        ctx.lineTo(vx, gridY + boardPx);
-        ctx.stroke();
-
-        const hy = gridY + i * cellSize;
-        ctx.beginPath();
-        ctx.moveTo(gridX, hy);
-        ctx.lineTo(gridX + boardPx, hy);
-        ctx.stroke();
-      }
-
-      // Outer thick black grid border
-      ctx.lineWidth = size === 5 ? 4.5 : 4;
-      ctx.strokeRect(gridX, gridY, boardPx, boardPx);
-
-      // 6. Continuous Thin Red Pen Lines (#E11D48) for Completed Bingos
-      const completedLines = detectCompletedLines(size, state.checked);
-      if (completedLines.length > 0) {
-        ctx.save();
-        ctx.strokeStyle = '#E11D48';
-        ctx.globalAlpha = 0.88;
-        ctx.lineWidth = size === 5 ? 9 : 7.5;
-        ctx.lineCap = 'round';
-
-        completedLines.forEach((line) => {
-          const norm = getLineCoordinates(size, line);
-          const x1 = gridX + (norm.x1 / 1000) * boardPx;
-          const y1 = gridY + (norm.y1 / 1000) * boardPx;
-          const x2 = gridX + (norm.x2 / 1000) * boardPx;
-          const y2 = gridY + (norm.y2 / 1000) * boardPx;
-
-          ctx.beginPath();
-          ctx.moveTo(x1, y1);
-          ctx.lineTo(x2, y2);
-          ctx.stroke();
-        });
-        ctx.restore();
-      }
-
-      // 7. Subtle Bottom Right Summary & Date (No Website UI Buttons)
-      const checkedCount = state.checked.filter(Boolean).length;
-      const dateStr = getFormattedKSTDate();
-      ctx.fillStyle = '#71717A';
-      ctx.font = `500 ${size === 5 ? 24 : 30}px Pretendard, "Noto Sans KR", -apple-system, BlinkMacSystemFont, sans-serif`;
-      ctx.textAlign = 'right';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(
-        `${checkedCount}/${total}권 · ${completedLines.length}빙고 · ${dateStr}`,
-        gridX + boardPx,
-        gridY + boardPx + bottomFooterHeight * 0.48
-      );
-
-      return canvas;
-    }
-
-    function getFormattedKSTDate() {
-      const now = new Date();
-      const kstOffset = 9 * 60; // UTC+9
-      const localOffset = now.getTimezoneOffset();
-      const kstDate = new Date(now.getTime() + (kstOffset + localOffset) * 60000);
-      const yyyy = kstDate.getFullYear();
-      const mm = String(kstDate.getMonth() + 1).padStart(2, '0');
-      const dd = String(kstDate.getDate()).padStart(2, '0');
-      return `${yyyy}-${mm}-${dd}`;
-    }
-
-    // Helper: Convert Canvas to Blob with safe DataURL fallback
-    function canvasToBlobSafe(canvas) {
-      return new Promise((resolve, reject) => {
-        try {
-          if (typeof canvas.toBlob === 'function') {
-            canvas.toBlob((blob) => {
-              if (blob) {
-                resolve(blob);
-              } else {
-                // Fallback if toBlob returns null
-                try {
-                  const dataUrl = canvas.toDataURL('image/png');
-                  resolve(dataURLToBlob(dataUrl));
-                } catch (e) {
-                  reject(e);
-                }
-              }
-            }, 'image/png');
-          } else {
-            const dataUrl = canvas.toDataURL('image/png');
-            resolve(dataURLToBlob(dataUrl));
-          }
-        } catch (err) {
-          reject(err);
-        }
-      });
-    }
-
-    function dataURLToBlob(dataUrl) {
-      const parts = dataUrl.split(',');
-      const mime = parts[0].match(/:(.*?);/)[1];
-      const bstr = atob(parts[1]);
-      let n = bstr.length;
-      const u8arr = new Uint8Array(n);
-      while (n--) {
-        u8arr[n] = bstr.charCodeAt(n);
-      }
-      return new Blob([u8arr], { type: mime });
-    }
-
-    let activeObjectUrl = null;
-    let activeImageFile = null;
-
-    async function handleDownloadPNG() {
-      const btn = document.getElementById('download-png-btn');
-      const originalHtml = btn.innerHTML;
-      btn.disabled = true;
-      btn.innerHTML = '<span>이미지 생성 중...</span>';
-
-      try {
-        // Step 0: Wait up to 800ms for fonts without blocking forever
-        await waitForFontsSafe(800);
-
-        const canvas = renderHighResBingoCanvas();
-        const filename = `책빙고_${getFormattedKSTDate()}.png`;
-
-        // Step 1: Generate Blob & DataURL for maximum compatibility
-        const blob = await canvasToBlobSafe(canvas);
-        const dataUrl = canvas.toDataURL('image/png');
-
-        if (activeObjectUrl) {
-          URL.revokeObjectURL(activeObjectUrl);
-        }
-        activeObjectUrl = URL.createObjectURL(blob);
-
-        // Prepare File object for Web Share API (Step 2)
-        try {
-          activeImageFile = new File([blob], filename, { type: 'image/png' });
-        } catch (e) {
-          activeImageFile = null;
-        }
-
-        // Trigger standard anchor download via ObjectURL
-        try {
-          const link = document.createElement('a');
-          link.href = activeObjectUrl;
-          link.download = filename;
-          link.rel = 'noopener';
-          document.body.appendChild(link);
-          link.click();
-          document.body.removeChild(link);
-        } catch (downloadErr) {
-          console.warn('Anchor click download blocked, falling back to modal:', downloadErr);
-        }
-
-        // Step 2 & 3: Always populate & show the Image Preview / Long-Press Save Modal
-        // so sandboxed iframes, iOS Safari, and in-app browsers (KakaoTalk/Instagram)
-        // have an immediate, guaranteed way to save or share the PNG image.
-        const previewImg = document.getElementById('generated-preview-img');
-        const manualLink = document.getElementById('manual-download-link');
-        const modalSubtitle = document.getElementById('image-modal-subtitle');
-        const shareFileBtn = document.getElementById('share-image-file-btn');
-
-        previewImg.src = dataUrl;
-        manualLink.href = activeObjectUrl;
-        manualLink.download = filename;
-        modalSubtitle.textContent = `${filename} (${canvas.width}×${canvas.height}px)`;
-
-        // Enable Web Share API file sharing if supported on the device
-        if (activeImageFile && navigator.canShare && navigator.canShare({ files: [activeImageFile] })) {
-          shareFileBtn.classList.remove('hidden');
-          shareFileBtn.classList.add('flex');
-        } else {
-          shareFileBtn.classList.add('hidden');
-          shareFileBtn.classList.remove('flex');
-        }
-
-        document.getElementById('image-modal').classList.remove('hidden');
-        showToast(`'${filename}' 이미지가 준비되었습니다.`);
-      } catch (err) {
-        console.error('PNG generation failed:', err);
-        showToast('이미지 생성 중 오류가 발생했습니다. 브라우저를 새로고침 후 다시 시도해주세요.');
-      } finally {
-        btn.disabled = false;
-        btn.innerHTML = originalHtml;
-      }
-    }
-
-    /**
-     * 9. Share Modal & Clipboard Fallback
-     */
-    function openShareModal() {
-// ... existing code ... -->
-      document.getElementById('download-png-btn').addEventListener('click', handleDownloadPNG);
-      document.getElementById('close-image-modal-btn').addEventListener('click', () => {
-        document.getElementById('image-modal').classList.add('hidden');
-      });
-      document.getElementById('image-modal').addEventListener('click', (e) => {
-        if (e.target.id === 'image-modal') {
-          document.getElementById('image-modal').classList.add('hidden');
-        }
-      });
-
-      // Web Share API direct image file sharing button inside Image Modal
-      document.getElementById('share-image-file-btn').addEventListener('click', async () => {
-        if (activeImageFile && navigator.share) {
-          try {
-            await navigator.share({
-              files: [activeImageFile],
-              title: `${state.title} — 책 빙고`
-            });
-          } catch (err) {
-            // User cancelled share sheet
-          }
-        }
-      });
-
-      // Banner create own button
-      document.getElementById('banner-create-own-btn').addEventListener('click', () => {
-        window.history.replaceState({}, '', window.location.pathname);
-        state.isShared = false;
-        switchView('select');
-      });
-// ... existing code ... -->
+    })();
+  </script>
+</body>
+</html>
